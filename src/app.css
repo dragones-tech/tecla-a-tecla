@@ -1,0 +1,267 @@
+:root {
+  --ink: #1f2a44;
+  --ink-soft: #4b5675;
+  --muted: #6b6f7b;
+  --bg: #f6f4ef;
+  --line: #e3dfd5;
+  --accent: #f2a93b;
+  --accent-dark: #c47f16;
+  --good: #2e9e5b;
+  --good-soft: #b9e8cb;
+  --bad: #d0453a;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+button.primary,
+button.secondary {
+  border: none;
+  border-radius: 12px;
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--accent-dark);
+}
+button.secondary {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--line);
+  border: 2px solid var(--line);
+}
+button.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+button.ghost {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0.25rem;
+}
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- Ejercicios: estructura común --- */
+.ex-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  /* Si aun así no cabe (ventana muy baja), se desplaza aquí dentro y el teclado sigue a la vista. */
+  overflow-y: auto;
+}
+/* Botones que el ejercicio lleva a la cabecera (ver portal.ts). */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.header-actions:empty {
+  display: none;
+}
+/* Hueco de la partitura: ocupa lo que sobra y la partitura se ajusta a su alto (ver Score.svelte). */
+.score-box {
+  flex: 1 1 0;
+  min-height: 9rem;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ex-title {
+  font-size: 2rem;
+  margin: 0;
+  text-align: center;
+}
+/* Cabecera compacta de las piezas: título e instrucción en una sola línea. */
+.ex-head {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.ex-head strong {
+  font-size: 1.15rem;
+}
+.ex-head span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ex-retry {
+  margin: -0.5rem 0 0;
+  color: var(--accent-dark);
+  font-size: 0.9rem;
+}
+.ex-feedback {
+  min-height: 5.5rem;
+  max-width: 48rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.ex-feedback.right {
+  color: var(--good);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.ex-feedback.wrong {
+  color: var(--bad);
+}
+.ex-next {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.ex-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.ex-tools {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.choice {
+  min-width: 4.2rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 1.1rem;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  background: white;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.choice:hover {
+  border-color: var(--ink-soft);
+}
+.choice.good {
+  background: var(--good);
+  border-color: var(--good);
+  color: white;
+}
+.choice.bad {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: white;
+}
+.beats {
+  display: flex;
+  gap: 0.6rem;
+}
+.beats span {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  color: var(--muted);
+  font-weight: 700;
+}
+.beats span.active {
+  background: var(--ink);
+  color: white;
+}
+.beats span.active.count {
+  background: var(--accent);
+  color: var(--ink);
+}
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin: 0.4rem 0;
+}
+.big {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Práctica de un fragmento ("Arreglar compás") */
+.ex-banner {
+  margin: 0;
+  background: #fff1da;
+  border: 1px solid #f3d39a;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+.ex-fix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+/* Pantallas bajas (la Surface en horizontal con la barra del navegador, ventanas pequeñas): todo más compacto
+   para que la partitura sea legible y el teclado del piano no se salga nunca de la pantalla. */
+@media (max-height: 820px) {
+  .ex-stage {
+    gap: 0.5rem;
+  }
+  .ex-title {
+    font-size: 1.45rem;
+  }
+  .ex-stage .sub {
+    font-size: 0.85rem;
+    margin: -0.3rem 0 0;
+  }
+  .ex-feedback {
+    min-height: 0;
+    font-size: 0.9rem;
+  }
+  .ex-keyboard {
+    --kb-height: 115px;
+  }
+  .ex-stage ul.prepare {
+    margin: 0.2rem 0;
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+}

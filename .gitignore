@@ -1,0 +1,30 @@
+# Dependencias y compilado
+node_modules/
+dist/
+
+# Datos locales: perfiles y progreso (SQLite)
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Logs y caches
+*.log
+npm-debug.log*
+.vite/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Editor y sistema
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,11 @@
+{
+  "name": "Tecla a Tecla",
+  "short_name": "Tecla a Tecla",
+  "description": "Aprende piano paso a paso con tu teclado MIDI.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1f2a44",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

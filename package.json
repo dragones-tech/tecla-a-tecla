@@ -1,0 +1,29 @@
+{
+  "name": "playpiano",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=server server/index.ts --dev",
+    "build": "vite build",
+    "start": "node server/index.ts",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test --experimental-strip-types src/lib/*.test.ts server/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.12",
+    "hono": "^5.0.3",
+    "vexflow": "^5.11.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/node": "^26.6.12",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
