@@ -29,6 +29,11 @@
   /** playback: las notas ya repetidas bien. */
   let echoed: number[] = $state([]);
   let alive = true;
+  /** Fallos en esta pregunta y respuestas ya probadas: se puede seguir intentando, como en las demás. */
+  let misses = $state(0);
+  let tried: string[] = $state([]);
+  /** Al segundo fallo se dice la respuesta (como en todos los ejercicios). */
+  const revealed = $derived(misses >= 2 && settings.revealAnswer);
 
   const QUALITY_NAMES: Record<ChordQuality, string> = { major: 'Mayor', minor: 'Menor' };
   const REFERENCE = 60;
@@ -128,30 +133,44 @@
   }
 
   function respond(value: string, key: number | null = null) {
-    if (phase !== 'asking') return;
+    if (phase === 'right' || (value && tried.includes(value) && value !== answer)) return;
     chosen = value;
     played = key;
     const correct = value === answer;
-    onanswer(correct);
+    // Cuenta el primer intento; después se puede seguir probando hasta acertar.
+    if (misses === 0) onanswer(correct);
     if (settings.sounds) feedbackSound(correct);
-    phase = correct ? 'right' : 'wrong';
-    if (correct) setTimeout(() => alive && onnext(), 900);
+    if (correct) {
+      phase = 'right';
+      setTimeout(() => alive && onnext(), 900);
+      return;
+    }
+    misses++;
+    if (value) tried = [...tried, value];
+    phase = 'wrong';
   }
 
   function onNote(e: NoteEvent) {
     if (e.type !== 'on') return;
     if (q.mode === 'playback') {
-      if (phase !== 'asking') return;
+      if (phase === 'right') return;
+      // Tras un fallo, se vuelve a empezar la melodía desde la primera nota.
+      if (phase === 'wrong') {
+        phase = 'asking';
+        echoed = [];
+      }
       const want = q.melody![echoed.length];
       if (e.midi === want) {
         echoed = [...echoed, e.midi];
         if (echoed.length === q.melody!.length) respond(answer);
-      } else respond('', e.midi);
+      } else {
+        echoed = [];
+        respond('', e.midi);
+      }
       return;
     }
     if (q.mode !== 'echo') return;
-    if (phase === 'asking') respond(String(e.midi), e.midi);
-    else if (phase === 'wrong' && e.midi === q.root) onnext();
+    if (phase !== 'right') respond(String(e.midi), e.midi);
   }
 
   const options = $derived.by((): { value: string; label: string }[] => {
@@ -190,7 +209,9 @@
       return m;
     }
     if (q.mode !== 'echo' || phase === 'asking') return {};
-    const m: Record<number, Mark> = { [q.root]: phase === 'right' ? 'correct' : 'target' };
+    const m: Record<number, Mark> = {};
+    if (phase === 'right') m[q.root] = 'correct';
+    else if (revealed) m[q.root] = 'target';
     if (phase === 'wrong' && played !== null) m[played] = 'wrong';
     return m;
   });
@@ -201,7 +222,7 @@
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'r' || e.key === 'R') play();
       else if (e.key === 'Enter' && phase === 'wrong') onnext();
-      else if (phase === 'asking' && /^[1-9]$/.test(e.key)) {
+      else if (phase !== 'right' && /^[1-9]$/.test(e.key)) {
         const opt = q.mode === 'rhythm' ? q.options![Number(e.key) - 1] : options[Number(e.key) - 1]?.value;
         if (opt) respond(opt);
       }
@@ -230,15 +251,15 @@
     </p>
   {/if}
 
-  <button class="listen" onclick={play} aria-label="Escuchar otra vez">🔊 <span>Escuchar (R)</span></button>
+  <button class="listen" onclick={play} aria-label="Escuchar otra vez">🔊 <span>Escuchar</span></button>
 
   {#if q.mode === 'rhythm'}
     <div class="rhythms">
       {#each q.options! as pattern, i (pattern)}
         <button
           class="choice rhythm"
-          class:good={phase !== 'asking' && pattern === answer}
-          class:bad={phase === 'wrong' && pattern === chosen}
+          class:good={(phase === 'right' || revealed) && pattern === answer}
+          class:bad={tried.includes(pattern)}
           onclick={() => respond(pattern)}
         >
           <small>{i + 1}</small>
@@ -253,8 +274,8 @@
       {#each options as opt, i (opt.value)}
         <button
           class="choice"
-          class:good={phase !== 'asking' && opt.value === answer}
-          class:bad={phase === 'wrong' && opt.value === chosen}
+          class:good={(phase === 'right' || revealed) && opt.value === answer}
+          class:bad={tried.includes(opt.value)}
           onclick={() => respond(opt.value)}><small>{i + 1}</small> {opt.label}</button
         >
       {/each}
@@ -264,13 +285,14 @@
   <div class="ex-feedback {phase}" aria-live="polite">
     {#if phase === 'right'}
       ¡Bien!
-    {:else if phase === 'wrong'}
+    {:else if phase === 'wrong' && revealed}
       <strong>{correctLabel}.</strong>
       <span class="ex-next">
-        Escúchalo otra vez para comparar.
-        {q.mode === 'echo' ? 'Toca la nota correcta para seguir, o' : ''}
-        <button class="link" onclick={onnext}>continúa</button> (Enter).
+        Escúchalo otra vez para comparar y {q.mode === 'echo' || q.mode === 'playback' ? 'tócala' : 'elígela'} para seguir, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.
       </span>
+    {:else if phase === 'wrong'}
+      <strong>{q.mode === 'playback' ? 'Esa nota no era: vuelve a empezar la melodía.' : 'No es esa.'}</strong>
+      <span class="ex-next">Escúchalo otra vez (🔊) e inténtalo de nuevo, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.</span>
     {/if}
   </div>
 </div>

@@ -64,6 +64,12 @@ class InputBus {
   }
 
   emit(e: NoteEvent) {
+    // Las teclas de los extremos del piano mandan, no suenan como respuesta: la más aguda (Do8) es «Continuar»
+    // y la más grave (La0) es «Intentar de nuevo». Ningún ejercicio las pide.
+    if (e.source === 'midi' && (e.midi === NAV_NEXT || e.midi === NAV_RETRY)) {
+      if (e.type === 'on') pianoNav(e.midi === NAV_NEXT ? 'next' : 'retry');
+      return;
+    }
     if (e.type === 'on') this.held.add(e.midi);
     else this.held.delete(e.midi);
     // El piano real ya suena solo; la app solo suena para las otras entradas.
@@ -164,6 +170,21 @@ class InputBus {
 }
 
 export const input = new InputBus();
+
+/** Do8 y La0: las teclas de los extremos de un piano de 88 teclas. */
+export const NAV_NEXT = 108;
+export const NAV_RETRY = 21;
+
+/**
+ * Navegar desde el piano. «next» hace lo mismo que Enter (cada pantalla ya lo atiende: Continuar, Siguiente…);
+ * «retry» manda el evento `piano-retry`, que atiende la lección («Intentar de nuevo»).
+ */
+export function pianoNav(what: 'next' | 'retry') {
+  if (typeof window === 'undefined') return;
+  // Desde el body (sube hasta window): los que miran el destino (`closest`) necesitan un elemento.
+  if (what === 'next') document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
+  else window.dispatchEvent(new CustomEvent('piano-retry'));
+}
 
 // Teclado del ordenador: fila A S D F G H J K = Do Re Mi Fa Sol La Si Do, fila W E T Y U = negras.
 // Z y X bajan o suben la octava.

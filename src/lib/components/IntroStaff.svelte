@@ -12,7 +12,8 @@
     GhostNote,
     StaveConnector,
   } from 'vexflow/bravura';
-  import { type Clef, vexKey } from '../notes.ts';
+  import { type Clef, vexKey, vexSpelled } from '../notes.ts';
+  import { drawGhost } from '../ghost.ts';
   import { HIGHLIGHT } from '../colors.ts';
 
   interface Props {
@@ -24,9 +25,11 @@
     current?: number;
     /** Notas ya tocadas. */
     done?: number;
+    /** La tecla que se tocó por error: en rojo, junto a la nota de ahora. */
+    ghost?: number;
   }
 
-  let { clef, notes, current = -1, done = 0 }: Props = $props();
+  let { clef, notes, current = -1, done = 0, ghost }: Props = $props();
   let host: HTMLDivElement;
 
   const INK = '#1f2a44';
@@ -34,7 +37,7 @@
   const GRAND_GAP = 100;
   const fontsReady = document.fonts.load('30px Bravura');
 
-  async function draw(list: typeof notes, cur: number, dn: number) {
+  async function draw(list: typeof notes, cur: number, dn: number, wrong: number | undefined) {
     // Cada nota tiene su propio tramo de pentagrama, del ancho de su etiqueta: así nunca se pisan.
     const slot = Math.max(80, ...list.map((n) => (n.label ?? '').length * 8.5 + 34));
     const grand = clef === 'grand';
@@ -102,6 +105,13 @@
       }
       voices[0].draw(ctx, top);
       if (low) voices[1].draw(ctx, low);
+      if (i === cur && wrong !== undefined) {
+        const sn = voices[0].getTickables()[0];
+        const upper = !grand || wrong >= 60;
+        const st = upper ? top : low!;
+        const c = grand ? (upper ? 'treble' : 'bass') : (clef as Clef);
+        drawGhost(ctx, host.querySelector('svg'), st, c, vexSpelled(wrong), sn.getAbsoluteX() - 22);
+      }
     });
     if (lowStave) {
       new StaveConnector(topStave, lowStave).setType('brace').setContext(ctx).draw();
@@ -129,7 +139,7 @@
   }
 
   $effect(() => {
-    void draw(notes, current, done);
+    void draw(notes, current, done, ghost);
   });
 </script>
 

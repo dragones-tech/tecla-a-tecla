@@ -19,9 +19,16 @@
   const title = $derived(accuracy === 100 ? '¡Lección perfecta!' : accuracy >= 80 ? '¡Muy bien!' : 'Lección completada');
 
   onMount(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Enter' && oncontinue();
+    // Enter (o Do8 en el piano) continúa; mantenerlo pulsado desde el último ejercicio no salta el resumen.
+    const onKey = (e: KeyboardEvent) => e.key === 'Enter' && !e.repeat && oncontinue();
+    // La0 en el piano: repetir la lección.
+    const onRetry = () => onrepeat();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('piano-retry', onRetry);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('piano-retry', onRetry);
+    };
   });
 </script>
 
@@ -36,8 +43,8 @@
   {#if goalReached}<p class="goal">Meta diaria cumplida.</p>{/if}
   {#if timed.length && avgSeconds > 3}<p class="tip">Objetivo: responder en menos de 3 segundos. Repite la lección para ganar soltura.</p>{/if}
   <div class="actions">
-    <button class="secondary" onclick={onrepeat}>Repetir</button>
-    <button class="primary" onclick={oncontinue}>Continuar</button>
+    <button class="secondary" onclick={onrepeat} title="También con la tecla más grave del piano (La0)">Repetir</button>
+    <button class="primary" onclick={oncontinue} title="También con la tecla más aguda del piano (Do8) o Enter">Continuar</button>
   </div>
 </section>
 

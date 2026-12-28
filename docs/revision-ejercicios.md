@@ -242,6 +242,33 @@ Páginas de muestra revisadas:
 - **Contador de la cabecera**: muestra el ejercicio en curso («6/6»). En los repasos dice «Repaso (quedan N)» o «Repaso (último)».
 - **«Mano izquierda» (Melodías)**: la explicación ahora cuenta que es la misma posición de Do una octava más abajo (Do3), y cómo se lee en clave de Fa. Antes daba por hecha la unidad «Clave de Fa», que no es requisito de «Melodías».
 
+- **Empezar desde el piano**:
+  - **Con metrónomo** (piezas, melodías, escalas, también el modo «arreglar compás»): la primera nota, o el primer acorde completo a dos manos, coloca la mano y arranca sola la cuenta. Esa nota no cuenta como tocada. Una tecla equivocada se señala y se marca la buena.
+  - **Ritmo y calibración**: cualquier tecla.
+  - El botón «Empezar» sigue en la cabecera.
+
+### Implementado después (27/12/2026, «haz todos»)
+
+- **Navegar desde el piano**:
+  - **Do8** (la tecla más aguda) hace lo mismo que Enter: Continuar, Siguiente o saltar tras un fallo. También arranca la cuenta en «Toca este ritmo».
+  - **La0** (la más grave) es «Intentar de nuevo». En el resumen de la lección, «Repetir».
+  - Esas dos teclas no cuentan como notas en ningún ejercicio.
+- **«Intentar de nuevo»** en la cabecera de todo ejercicio largo (ritmo, pedal, escalas, melodías, piezas, primera vista), tanto a mitad como al terminar. Vuelve a montar el ejercicio desde cero y cuenta solo el primer intento.
+- **Preguntas cortas**:
+  - Tras un fallo, «Continuar» va en la cabecera (antes era un enlace en el texto).
+  - Términos y análisis avanzan solos al acertar.
+  - **Oído** deja reintentar, como las demás, y ya no tiene el atajo oculto de «tocar la nota correcta para pasar».
+- **Revelar al 2.º fallo** en todos: notas, intervalos, acordes, oído, términos, análisis, piezas a tu ritmo y explicaciones. En las piezas, antes era al 1.º; en notas, al 3.º. Las escalas a tu ritmo siguen marcando la tecla siguiente. El ajuste de la app ahora dice «al segundo fallo».
+- **Nota roja** donde tocaste:
+  - En el pentagrama de una nota, en los intervalos y en el mini pentagrama de las explicaciones.
+  - En los resultados con metrónomo, la nota equivocada en su altura y las notas de más junto a la nota más cercana en el tiempo. El resumen dice cuántas notas de más hubo.
+  - En el pentagrama de una nota, la nota pedida ya no se pinta de rojo al revelar: la roja es solo lo que tocaste.
+- **Detalles**:
+  - Los botones ya no dicen «(Espacio)», «(Enter)» ni «(R)». Los atajos siguen y se explican en el `title`.
+  - Mantener Enter pulsado no salta el resumen.
+  - Un botón tocado con el dedo suelta el foco, así que Espacio no lo vuelve a pulsar.
+- **Explicaciones de ritmo**: números por pulso, sin paréntesis, como en los métodos. El pulso que suena se resalta al escuchar. Los patrones con tresillos o semicorcheas conservan sus sílabas por figura («tre-si-llo»), porque para las semicorcheas no hay fuente en español.
+
 ### Pendiente
-- Secciones 1–5: empezar desde el piano, teclas Do8 y La0, «Intentar de nuevo» en todos, nota roja en todos y revelar tras 2 fallos.
-- Explicaciones de ritmo con números por pulso, sin paréntesis (está pendiente de confirmar).
+- Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
+- Probarlo todo con el Casio de verdad.

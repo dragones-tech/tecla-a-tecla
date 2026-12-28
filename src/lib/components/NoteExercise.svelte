@@ -7,7 +7,7 @@
   import { input, type NoteEvent } from '../input.svelte.ts';
   import { feedbackSound } from '../audio.ts';
   import { settings } from '../settings.svelte.ts';
-  import { WHITE_PCS, pcName, pitchClass, withNaming, type Naming } from '../notes.ts';
+  import { WHITE_PCS, pcName, pitchClass, vexSpelled, withNaming, type Naming } from '../notes.ts';
   import { diagnose, reveal, strategy, type ReadingError } from '../diagnose.ts';
   import Keyboard, { type Mark } from './Keyboard.svelte';
   import Staff from './Staff.svelte';
@@ -42,7 +42,7 @@
   const exact = $derived(q.kind === 'read-play' || q.kind === 'find-exact');
   const clef = $derived(q.clef ?? null);
   const help = $derived(withNaming(lesson.naming, () => (misses >= 2 ? strategy(q.target, clef) : null)));
-  const revealed = $derived(isTranslation ? misses >= 1 : misses >= 3 && settings.revealAnswer);
+  const revealed = $derived(isTranslation ? misses >= 1 : misses >= 2 && settings.revealAnswer);
 
   /** Tecla de la respuesta: en find-pc, el ejemplo más cercano a lo tocado. */
   function targetKey(): number {
@@ -136,8 +136,9 @@
     <Staff
       midi={q.target}
       clef={q.clef}
-      state={phase === 'right' ? 'correct' : phase === 'wrong' && revealed ? 'wrong' : 'idle'}
+      state={phase === 'right' ? 'correct' : 'idle'}
       guide={phase === 'wrong' && help?.guide !== undefined && help.guide !== q.target ? help.guide : undefined}
+      ghost={phase === 'wrong' && played !== null && played >= 0 && played !== q.target && Math.abs(played - q.target) <= 14 ? vexSpelled(played) : undefined}
     />
   {/if}
 
@@ -162,7 +163,7 @@
       {misses ? '¡Eso es! Lo encontraste.' : '¡Bien!'}
     {:else if phase === 'wrong' && isTranslation && translation}
       <strong>{translation.message}</strong>
-      <span class="ex-next">Elige la respuesta correcta para seguir, o <button class="link" onclick={onnext}>continúa</button> (Enter).</span>
+      <span class="ex-next">Elige la respuesta correcta para seguir, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.</span>
     {:else if phase === 'wrong'}
       <strong>{diagnosis}</strong>
       {#if revealed}
@@ -171,8 +172,7 @@
         <span class="step">💡 {help.message}</span>
       {/if}
       <span class="ex-next">
-        {#if revealed}{byName ? 'Elígela' : 'Tócala'} para seguir{:else}Inténtalo otra vez{/if}, o
-        <button class="link" onclick={onnext}>continúa</button> (Enter). Volverá al final de la lección.
+        {#if revealed}{byName ? 'Elígela' : 'Tócala'} para seguir{:else}Inténtalo otra vez{/if}, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.
       </span>
     {/if}
   </div>

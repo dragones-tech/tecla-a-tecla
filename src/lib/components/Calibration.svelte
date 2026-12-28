@@ -52,6 +52,8 @@
 
   function onNote(e: NoteEvent) {
     if (e.type === 'on' && phase === 'running') taps.push(e.time);
+    // Desde el piano, cualquier tecla empieza (esa no cuenta: aún no ha sonado ningún clic).
+    else if (e.type === 'on' && phase === 'intro') run();
   }
 
   onMount(() => {
@@ -73,6 +75,7 @@
         milisegundos. Esta prueba los mide para que los ejercicios de ritmo sean justos.
       </p>
       <p>Sonarán 4 clics de cuenta y luego 8 más. <strong>Toca una tecla del piano justo con cada uno de los 8.</strong></p>
+      <p class="muted">Para empezar, toca cualquier tecla del piano (o el botón).</p>
       <p class="muted">Corrección actual: {settings.latencyMs} ms.</p>
       <div class="actions">
         <button class="secondary" onclick={onclose}>Cancelar</button>

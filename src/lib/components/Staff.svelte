@@ -10,6 +10,7 @@
     AnnotationVerticalJustify,
   } from 'vexflow/bravura';
   import { type Clef, vexKey, noteName } from '../notes.ts';
+  import { drawGhost } from '../ghost.ts';
 
   interface Props {
     midi: number;
@@ -18,9 +19,11 @@
     state?: 'idle' | 'correct' | 'wrong';
     /** Nota guía para orientarse: se dibuja en gris, con su nombre, antes de la nota. */
     guide?: number;
+    /** La nota que se tocó por error (clave de VexFlow): en rojo, junto a la que se pedía. */
+    ghost?: string;
   }
 
-  let { midi, clef, state = 'idle', guide }: Props = $props();
+  let { midi, clef, state = 'idle', guide, ghost }: Props = $props();
   let host: HTMLDivElement;
 
   // Tamaño natural del dibujo; el SVG se escala con CSS. Con nota guía, más ancho.
@@ -29,7 +32,7 @@
   const COLORS = { idle: '#1f2a44', correct: '#2e9e5b', wrong: '#d0453a' };
   const fontsReady = document.fonts.load('30px Bravura');
 
-  async function draw(m: number, c: Clef, s: keyof typeof COLORS, g: number | undefined) {
+  async function draw(m: number, c: Clef, s: keyof typeof COLORS, g: number | undefined, wrong: string | undefined) {
     const W = g === undefined ? 150 : 210;
     await fontsReady;
     if (!host) return;
@@ -53,9 +56,22 @@
     const voice = new Voice({ numBeats: 4, beatValue: 4 }).setMode(VoiceMode.SOFT).addTickables(notes);
     new Formatter().joinVoices([voice]).format([voice], W - 80);
     voice.draw(ctx, stave);
+    if (wrong) drawGhost(ctx, host.querySelector('svg'), stave, c, wrong, note.getAbsoluteX() + 40);
 
     const svg = host.querySelector('svg');
-    svg?.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    // Que quepa todo (la nota roja puede quedar lejos, con sus líneas adicionales).
+    let y0 = 0;
+    let y1 = H;
+    try {
+      const box = svg?.getBBox();
+      if (box) {
+        y0 = Math.min(0, Math.floor(box.y) - 6);
+        y1 = Math.max(H, Math.ceil(box.y + box.height) + 6);
+      }
+    } catch {
+      // sin geometría: el tamaño de siempre
+    }
+    svg?.setAttribute('viewBox', `0 ${y0} ${W} ${y1 - y0}`);
     svg?.removeAttribute('width');
     svg?.removeAttribute('height');
     svg?.removeAttribute('style');
@@ -67,7 +83,7 @@
   }
 
   $effect(() => {
-    void draw(midi, clef, state, guide);
+    void draw(midi, clef, state, guide, ghost);
   });
 </script>
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { toHeader } from '../portal.ts';
   // Signos y términos: ver el símbolo como aparece en la partitura y elegir qué significa.
   import { onMount } from 'svelte';
   import type { TermQuestion } from '../exercise.ts';
@@ -29,6 +28,9 @@
   const term = $derived(TERMS[q.term]);
   let chosen: string | null = $state(null);
   let firstWrong = $state(false);
+  /** Fallos: al segundo se explica la respuesta (como en todos los ejercicios). */
+  let misses = $state(0);
+  let alive = true;
   let done = $state(false);
   const t0 = performance.now();
 
@@ -37,29 +39,34 @@
     const right = id === q.term;
     // Cuenta el primer intento; después se puede seguir eligiendo hasta acertar.
     if (chosen === null) onanswer(right, performance.now() - t0);
-    if (!right) firstWrong = true;
+    if (!right) {
+      firstWrong = true;
+      misses++;
+    }
     chosen = id;
     done = right;
     if (settings.sounds) feedbackSound(right);
+    // Acertada, sigue sola, como las demás preguntas cortas.
+    if (right) setTimeout(() => alive && onnext(), misses ? 1600 : 900);
   }
 
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (n >= 1 && n <= q.options.length) choose(q.options[n - 1]);
-      else if (e.key === 'Enter' && (done || firstWrong)) onnext();
+      else if (e.key === 'Enter' && firstWrong && !done) onnext();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      alive = false;
+      window.removeEventListener('keydown', onKey);
+    };
   });
 </script>
 
 <div class="ex-stage">
   <h2 class="ex-title">¿Qué significa?</h2>
   <!-- Botones de acción, en la cabecera de la lección (ver portal.ts). -->
-  <div class="header-actions" use:toHeader>
-    {#if done}<button class="primary" onclick={onnext}>Continuar (Enter)</button>{/if}
-  </div>
   {#if retry}<p class="ex-retry">Repaso de un fallo</p>{/if}
 
   <div class="symbol" aria-label={term.name}>
@@ -93,9 +100,11 @@
   </div>
 
   <div class="ex-feedback {done ? (firstWrong ? 'wrong' : 'right') : firstWrong ? 'wrong' : ''}" aria-live="polite">
-    {#if done || firstWrong}
+    {#if done || misses >= 2}
       <strong><em>{term.symbol}</em> = {term.name}: {term.meaning.toLowerCase()}.</strong>
-      {#if !done}<span class="ex-next">Elige la respuesta correcta para seguir, o <button class="link" onclick={onnext}>continúa</button> (Enter).</span>{/if}
+    {/if}
+    {#if !done && firstWrong}
+      <span class="ex-next">{misses >= 2 ? 'Elige la respuesta correcta para seguir' : 'Inténtalo otra vez'}, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.</span>
     {/if}
   </div>
 </div>

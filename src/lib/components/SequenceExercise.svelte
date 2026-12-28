@@ -203,6 +203,8 @@
   // svelte-ignore state_referenced_locally
   let index = $state(firstIndex);
   let wrongKey: number | null = $state(null);
+  /** Con metrónomo, al terminar: lo que se tocó mal (o de más), en rojo junto a cada nota. */
+  let resultGhosts: (string | undefined)[] = $state([]);
   /** Fallos seguidos en la nota de ahora: sin teclado, el nombre solo a partir del segundo. */
   let misses = $state(0);
   /** Teclado escondido (solo en las piezas, que tienen el botón). */
@@ -275,7 +277,7 @@
         ghost:
           i === index && phase === 'playing' && !tempo && wrongKey !== null
             ? vexSpelled(n.ottava ? wrongKey - 12 : wrongKey, keyFlats(keySig ?? 'C'))
-            : undefined,
+            : resultGhosts[i],
       });
       filled += n.beats;
     });
@@ -295,9 +297,10 @@
 
   const marks = $derived.by((): Record<number, Mark> => {
     const m: Record<number, Mark> = {};
-    const hint = showTarget || wrongKey !== null;
+    // La respuesta se marca al segundo fallo (como en todos los ejercicios); las escalas, siempre: se practica la digitación.
+    const hint = showTarget || (wrongKey !== null && misses >= 2 && settings.revealAnswer);
     if (!tempo && phase === 'playing' && index < notes.length && hint) m[notes[index].midi!] = 'target';
-    if (phase === 'prepare' && wrongKey !== null) m[first] = 'target';
+    if ((phase === 'prepare' || phase === 'ready') && wrongKey !== null) m[first] = 'target';
     if (wrongKey !== null) m[wrongKey] = 'wrong';
     return m;
   });
@@ -413,12 +416,28 @@
       if (h.status !== 'miss' && h.status !== 'wrong') velocities[i] = h.velocity;
     });
     states = next;
+    // En la partitura: la nota equivocada en su altura y las de más junto a la nota más cercana en el tiempo.
+    const flats = keyFlats(keySig ?? 'C');
+    const ghosts: (string | undefined)[] = [];
+    const put = (i: number, midi: number) => {
+      if (ghosts[i] === undefined) ghosts[i] = vexSpelled(notes[i].ottava ? midi - 12 : midi, flats);
+    };
+    r.hits.forEach((h, k) => h.status === 'wrong' && h.played !== undefined && put(sounding[k], h.played));
+    for (const p of r.extras) {
+      let best = -1;
+      expected.forEach((x, k) => {
+        if (best < 0 || Math.abs(x - p.time) < Math.abs(expected[best] - p.time)) best = k;
+      });
+      if (best >= 0 && Math.abs(expected[best] - p.time) < t.beatMs) put(sounding[best], p.midi);
+    }
+    resultGhosts = ghosts;
     const wrong = r.hits.filter((h) => h.status === 'wrong').length;
     const missed = r.hits.filter((h) => h.status === 'miss').length;
     const correct = wrong === 0 && missed === 0 && r.score >= 0.8 && r.extras.length <= 1;
     const onTime = r.hits.filter((h) => h.status === 'perfect' || h.status === 'good').length;
     const lines = [`${onTime}/${sounding.length} notas a tiempo.`];
-    if (wrong) lines.push(`${wrong} nota${wrong > 1 ? 's' : ''} equivocada${wrong > 1 ? 's' : ''}.`);
+    if (wrong) lines.push(`${wrong} nota${wrong > 1 ? 's' : ''} equivocada${wrong > 1 ? 's' : ''} (en rojo, lo que tocaste).`);
+    if (r.extras.length) lines.push(`${r.extras.length} nota${r.extras.length > 1 ? 's' : ''} de más.`);
     const tip = timingTip(r);
     if (tip) lines.push(tip);
     beat = null;
@@ -466,12 +485,17 @@
       return;
     }
     wrongKey = null;
-    phase = tempo ? 'ready' : 'playing';
+    // Con metrónomo, la mano ya está en su sitio: arranca la cuenta (sin ir a la tableta).
+    if (tempo) {
+      phase = 'ready';
+      start();
+    } else phase = 'playing';
   }
 
   function onNote(e: NoteEvent) {
     if (e.type !== 'on') return;
-    if (phase === 'prepare') return prepared(e.midi);
+    // Antes de empezar, la primera nota coloca la mano (y con metrónomo, arranca la cuenta).
+    if (phase === 'prepare' || phase === 'ready') return prepared(e.midi);
     sources.add(e.source);
     if (!tempo && phase === 'playing') freeNote(e.midi, e.time, e.velocity);
     else if (tempo && (phase === 'counting' || phase === 'playing')) {
@@ -519,13 +543,13 @@
   {/if}
   <!-- Botones de acción, en la cabecera de la lección (junto a la barra de progreso). -->
   <div class="header-actions" use:toHeader>
-    {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar (Espacio)</button>{/if}
+    {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar</button>{/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={fingerToggle} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if showMeter && !(memory && !summary)}<CountsToggle />{/if}
     {#if page}<ScoreViewToggle /><KeyboardToggle /><FullscreenButton />{/if}
     {#if summary && !(autoNext && summary.correct)}
-      <button class="primary" onclick={onnext}>{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')} (Enter)</button>
+      <button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')}</button>
     {/if}
   </div>
   {#if retry}<p class="ex-retry">Repaso de un fallo</p>{/if}
@@ -583,17 +607,21 @@
       {#if wrongKey !== null}
         <span>Tocaste {noteName(wrongKey)}. La primera nota es {vexName(notes[firstIndex].vex)}{hidden ? '' : ' (marcada en el teclado)'}.</span>
       {:else}
-        <span class="ex-next">Cuando lo tengas, toca la primera nota ({vexName(notes[firstIndex].vex)}) para empezar.</span>
+        <span class="ex-next">Cuando lo tengas, toca la primera nota ({vexName(notes[firstIndex].vex)}) para empezar{tempo ? ': primero suena un compás de cuenta' : ''}.</span>
       {/if}
     {:else if phase === 'ready'}
-      <span class="ex-next">Pulsa Empezar (Espacio): primero suena un compás de cuenta.</span>
+      {#if wrongKey !== null}
+        <span>Tocaste {noteName(wrongKey)}. La primera nota es {vexName(notes[firstIndex].vex)}{hidden ? '' : ' (marcada en el teclado)'}.</span>
+      {:else}
+        <span class="ex-next">Toca la primera nota ({vexName(notes[firstIndex].vex)}) y empieza un compás de cuenta.</span>
+      {/if}
     {:else if phase === 'counting'}
       <span class="big">Prepárate…</span>
     {:else if phase === 'playing' && tempo}
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
-      {#if wrongKey !== null && hidden && misses < 2}
-        <strong>Esa no: la roja es la que tocaste. Compárala con la marcada y vuelve a leer.</strong>
+      {#if wrongKey !== null && !showTarget && (misses < 2 || !settings.revealAnswer)}
+        <strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {slipHint ? slipHint(index) : `La nota resaltada es ${noteName(notes[index].midi!)}.`}

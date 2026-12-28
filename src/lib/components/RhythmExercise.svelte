@@ -184,10 +184,10 @@
   <!-- Botones de acción, en la cabecera de la lección (ver portal.ts). -->
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}
-      <button class="secondary" onclick={listen}>▶ Escuchar (R)</button>
-      <button class="primary" onclick={start}>Empezar (Espacio)</button>
+      <button class="secondary" onclick={listen}>▶ Escuchar</button>
+      <button class="primary" onclick={start}>Empezar</button>
     {:else if phase === 'result'}
-      <button class="primary" onclick={onnext}>Continuar (Enter)</button>
+      <button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">Continuar</button>
     {/if}
   </div>
   {#if retry}<p class="ex-retry">Repaso de un fallo</p>{/if}
@@ -206,7 +206,7 @@
 
   <div class="ex-feedback {phase === 'result' ? (passed ? 'right' : 'wrong') : ''}" aria-live="polite">
     {#if phase === 'ready'}
-      <span class="ex-next">Pulsa Empezar (Espacio): primero suena un compás de cuenta. También puedes empezar tocando una tecla del piano.</span>
+      <span class="ex-next">Toca cualquier tecla del piano para empezar: primero suena un compás de cuenta.</span>
       {#if !settings.calibrated && input.devices.length}
         <span class="ex-next">Consejo: calibra la latencia desde la pantalla principal para que la medida sea exacta.</span>
       {/if}

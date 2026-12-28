@@ -167,7 +167,7 @@
   <h2 class="ex-title">{piece.title}</h2>
   <!-- Botones de acción, en la cabecera de la lección (ver portal.ts). -->
   <div class="header-actions" use:toHeader>
-    {#if done}<button class="primary" onclick={onnext}>Continuar (Enter)</button>{/if}
+    {#if done}<button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">Continuar</button>{/if}
   </div>
   <p class="sub">
     Pedal sincopado: toca, y después levanta y vuelve a pisar el pedal sin soltar las teclas. La muesca bajo el

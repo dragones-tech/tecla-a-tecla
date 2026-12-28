@@ -52,6 +52,7 @@
 
 <script lang="ts">
   import { HIGHLIGHT } from '../colors.ts';
+  import { drawGhost } from '../ghost.ts';
   import {
     Renderer,
     Stave,
@@ -182,7 +183,6 @@
   /** Ancho de la página en modo hoja, en unidades del dibujo (lo que cabe en una línea sin apretar las notas). */
   const PAGE_W = 1300;
   /** La nota equivocada: rojo de error, semitransparente (no es parte de la partitura). */
-  const GHOST = 'rgba(214, 48, 49, 0.6)';
   /** Escala máxima de la hoja (px por unidad) y ancho mínimo de página: en una pantalla estrecha se encoge. */
   const MAX_SCALE = 0.9;
   const MIN_PAGE_W = 950;
@@ -235,9 +235,12 @@
     // de ancho natural, con el mismo número de compases en todas).
     const natW = (x: ScoreNote) =>
       Math.max(34, Math.max((x.above ?? '').length, (x.below ?? '').length) * 8 + 10, x.lyric ? (x.lyric.length + 3) * 9 + 6 : 0);
+    // Con números de conteo, cada pulso necesita su sitio aunque el compás sea una sola nota larga.
+    const countsW = counts ? (meter ?? 4) * (time && /\/8$/.test(time) ? 2 : 1) * 30 : 0;
     const natMeasure = (gi: number) =>
       40 +
       Math.max(
+        countsW,
         (ms[gi] ?? []).reduce((a, x) => a + natW(x), 0),
         (low?.[gi] ?? []).reduce((a, x) => a + natW(x), 0),
         (vocal?.[gi] ?? []).reduce((a, x) => a + natW(x), 0),
@@ -372,7 +375,7 @@
     const rowWidths = rows.map((row, r) =>
       row.map((m, i) => {
         const gi = globalIndex(r, i);
-        return 40 + Math.max(sumW(m), grand ? sumW(low![gi]) : 0, sumW(vocal?.[gi])) + head(r, i);
+        return 40 + Math.max(countsW, sumW(m), grand ? sumW(low![gi]) : 0, sumW(vocal?.[gi])) + head(r, i);
       }),
     );
     // La llave del pentagrama doble se dibuja a la izquierda del pentagrama: necesita margen.
@@ -759,48 +762,7 @@
         for (const v of voices)
           v.notes.forEach((sn, k) => {
             const g = v.src[k].ghost;
-            if (!g) return;
-            const probe = new StaveNote({ keys: [g], duration: 'q', clef: v.clef });
-            probe.setStave(v.stave);
-            const y = probe.getYs()[0];
-            const x = sn.getAbsoluteX() - 22;
-            const line = probe.getKeyProps()[0].line;
-            ctx.save();
-            ctx.setFillStyle(GHOST);
-            ctx.setStrokeStyle(GHOST);
-            ctx.setLineWidth(1.6);
-            for (let l = line <= 0 ? 0 : 6; line <= 0 ? l >= line : l <= line; l += line <= 0 ? -1 : 1) {
-              if (Number.isInteger(l) && (l <= 0 || l >= 6)) {
-                const ly = v.stave.getYForNote(l);
-                ctx.beginPath();
-                ctx.moveTo(x - 11, ly);
-                ctx.lineTo(x + 11, ly);
-                ctx.stroke();
-              }
-            }
-            // Cabeza de nota ovalada e inclinada, como las de verdad.
-            const parent = host.querySelector('svg');
-            if (parent) {
-              const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-              e.setAttribute('cx', String(x));
-              e.setAttribute('cy', String(y));
-              e.setAttribute('rx', '7.5');
-              e.setAttribute('ry', '5.2');
-              e.setAttribute('transform', `rotate(-20 ${x} ${y})`);
-              e.setAttribute('fill', GHOST);
-              parent.appendChild(e);
-              const acc = g.match(/^[a-g](#|b)/)?.[1];
-              if (acc) {
-                const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                t.setAttribute('x', String(x - 20));
-                t.setAttribute('y', String(y + 5));
-                t.setAttribute('font-size', '15');
-                t.setAttribute('fill', GHOST);
-                t.textContent = acc === '#' ? '♯' : '♭';
-                parent.appendChild(t);
-              }
-            }
-            ctx.restore();
+            if (g) drawGhost(ctx, host.querySelector('svg'), v.stave, v.clef, g, sn.getAbsoluteX() - 22);
           });
       });
     });

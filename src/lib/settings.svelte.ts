@@ -20,7 +20,7 @@ export interface Prefs {
   naming: Naming;
   /** Modo prueba: todo abierto y sin guardar el progreso. */
   testMode: boolean;
-  /** Al tercer fallo en la misma nota, mostrar la respuesta. */
+  /** Al segundo fallo en la misma pregunta, mostrar la respuesta. */
   revealAnswer: boolean;
   /** Digitación de la edición (Mutopia) encima de las notas. Apagada: se estudia antes de tocar, no se lee a la vez. */
   fingering: boolean;

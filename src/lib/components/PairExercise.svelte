@@ -5,7 +5,7 @@
   import { input, type NoteEvent } from '../input.svelte.ts';
   import { feedbackSound } from '../audio.ts';
   import { settings } from '../settings.svelte.ts';
-  import { diatonicIndex, isBlack, noteName, staffWhere, vexKey } from '../notes.ts';
+  import { diatonicIndex, isBlack, noteName, staffWhere, vexKey, vexSpelled } from '../notes.ts';
   import type { ReadingError } from '../diagnose.ts';
   import Score, { type ScoreNote } from './Score.svelte';
   import Keyboard, { type Mark } from './Keyboard.svelte';
@@ -28,7 +28,7 @@
   let misses = $state(0);
   let tried: number[] = $state([]);
   let diagnosis = $state('');
-  const revealed = $derived(misses >= 3 && settings.revealAnswer);
+  const revealed = $derived(misses >= 2 && settings.revealAnswer);
   const shownAt = performance.now();
   let alive = true;
 
@@ -73,6 +73,11 @@
           duration: 'w',
           below: !naming && (phase === 'right' || revealed) ? noteName(q.second) : undefined,
           color: phase === 'right' || revealed ? color : undefined,
+          // Lo que se tocó, en rojo junto a la nota: para comparar dónde se escribe.
+          ghost:
+            !naming && phase === 'wrong' && played !== null && played !== q.second && Math.abs(played - q.second) <= 24
+              ? vexSpelled(played)
+              : undefined,
         },
       ],
     ];
@@ -190,8 +195,7 @@
         </span>
       {/if}
       <span class="ex-next">
-        {#if revealed}{naming ? 'Elígela' : 'Tócala'} para seguir{:else}Inténtalo otra vez{/if}, o
-        <button class="link" onclick={onnext}>continúa</button> (Enter). Volverá al final de la lección.
+        {#if revealed}{naming ? 'Elígela' : 'Tócala'} para seguir{:else}Inténtalo otra vez{/if}, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.
       </span>
     {/if}
   </div>

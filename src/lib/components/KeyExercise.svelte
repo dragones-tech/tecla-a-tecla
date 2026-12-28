@@ -8,7 +8,7 @@
   import { feedbackSound, audio } from '../audio.ts';
   import { demo } from '../demo.svelte.ts';
   import { settings } from '../settings.svelte.ts';
-  import { noteName, pitchClass, vexKey } from '../notes.ts';
+  import { noteName, pitchClass, vexKey, vexSpelled } from '../notes.ts';
   import {
     isSeventh,
     symbolPcs,
@@ -133,7 +133,7 @@
     return q.seventh ? chordHint7(q.tonic!, q.inversion!) : chordHint(q.tonic!, q.inversion!);
   });
 
-  const revealed = $derived(misses >= 3 && settings.revealAnswer);
+  const revealed = $derived(misses >= 2 && settings.revealAnswer);
 
   /** La respuesta en el teclado, cerca de lo que se tocó. */
   const answerKeys = $derived.by((): number[] => {
@@ -219,7 +219,14 @@
       const end =
         phase === 'right'
           ? { keys: [vexKey(whiteAbove(q.start!, q.size!))], duration: 'h', color: '#2e9e5b' }
-          : { keys: ['b/4'], duration: 'h', rest: true, color: INVISIBLE };
+          : {
+              keys: ['b/4'],
+              duration: 'h',
+              rest: true,
+              color: INVISIBLE,
+              // Lo que se tocó, en rojo donde iría la segunda nota.
+              ghost: phase === 'wrong' && last.length === 1 && Math.abs(last[0] - q.start!) <= 24 ? vexSpelled(last[0]) : undefined,
+            };
       return [[start, end]];
     }
     if (q.mode !== 'intervalName') return null;
@@ -319,8 +326,7 @@
         <span class="step">💡 {help}</span>
       {/if}
       <span class="ex-next">
-        {revealed ? (q.mode === 'intervalName' ? 'Elígelo para seguir' : 'Tócalo para seguir') : 'Inténtalo otra vez'}, o
-        <button class="link" onclick={onnext}>continúa</button> (Enter). Volverá al final de la lección.
+        {revealed ? (q.mode === 'intervalName' ? 'Elígelo para seguir' : 'Tócalo para seguir') : 'Inténtalo otra vez'}, o pulsa Continuar (o la tecla más aguda del piano) y volverá al final de la lección.
       </span>
     {/if}
   </div>

@@ -36,6 +36,8 @@
    * y se busca en el piano (leer, no mirar el teclado); la ayuda llega si hace falta.
    */
   let reveal = $state(false);
+  /** Fallos en la nota de ahora: al segundo se marca la tecla (como en todos los ejercicios). */
+  let misses = 0;
 
   const step = $derived(steps[index]);
   /** El teclado de la lección, ampliado si alguna nota de la explicación se sale (acabando en tecla blanca). */
@@ -54,6 +56,11 @@
     })),
   );
   const needsPlay = $derived(!!step.play && notes.length > 0);
+  /**
+   * El conteo, como en los métodos: un número por pulso (aunque no empiece nota) y «y» en la mitad. Con tresillos
+   * o semicorcheas se escribe el de la lección (sus sílabas: «tre-si-llo»), debajo de cada figura.
+   */
+  const perBeat = $derived(!!step.rhythm && !parsePattern(step.rhythm.pattern).some((f) => f.triplet || f.duration === '16' || f.duration === '32'));
   /** Ritmo del paso, como una línea de ritmo con el conteo debajo. */
   const rhythm = $derived.by((): ScoreNote[][] | null => {
     if (!step.rhythm) return null;
@@ -73,7 +80,7 @@
         triplet: f.triplet,
         tie: f.tie,
         rest: f.rest,
-        below: counts[i],
+        below: perBeat ? undefined : counts[i],
         highlight: demo.tags.has(`r:${i}`),
       });
       beats += f.beats;
@@ -132,6 +139,7 @@
     held = [];
     miss = null;
     reveal = false;
+    misses = 0;
   }
 
   function next() {
@@ -151,10 +159,12 @@
       held = [];
       played++;
       reveal = false;
+      misses = 0;
       if (played >= notes.length && settings.sounds) feedbackSound(true);
     } else {
       miss = e.midi;
-      reveal = true;
+      misses++;
+      reveal = misses >= 2 && settings.revealAnswer;
     }
   }
 
@@ -193,10 +203,11 @@
       {notes}
       current={demoNote >= 0 ? demoNote : needsPlay && !complete ? played : -1}
       done={needsPlay ? played : 0}
+      ghost={needsPlay && !complete && miss !== null && Math.abs(miss - (step.notes?.[played]?.midis[0] ?? miss)) <= 24 ? miss : undefined}
     />
   {/if}
   {#if rhythm && step.rhythm}
-    <Score measures={rhythm} clef={null} meter={step.rhythm.meter} time={step.rhythm.time} maxWidth={760} maxVh={22} />
+    <Score measures={rhythm} clef={null} meter={step.rhythm.meter} time={step.rhythm.time} maxWidth={760} maxVh={22} counts={perBeat} clock={() => demo.beatNow()} />
   {/if}
 
   <!-- Botones de acción, en la cabecera de la lección (ver portal.ts). -->
@@ -206,7 +217,7 @@
     {#if needsPlay && !complete}
       <button class="link skip" onclick={next}>Seguir sin tocar</button>
     {/if}
-    <button class="primary" disabled={!complete} onclick={next}>{last ? startLabel : 'Siguiente'} (Enter)</button>
+    <button class="primary" disabled={!complete} onclick={next}>{last ? startLabel : 'Siguiente'}</button>
   </div>
 
   <div class="ex-feedback {complete && needsPlay ? 'right' : ''}" aria-live="polite">

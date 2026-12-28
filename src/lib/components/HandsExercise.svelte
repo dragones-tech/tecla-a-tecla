@@ -193,6 +193,8 @@
   let wrongKey: number | null = $state(null);
   /** La nota equivocada, en la partitura junto a la que tocaba (la de la mano más cercana a lo que sonó). */
   let ghost = $state<{ hand: number; index: number; key: string } | null>(null);
+  /** Con metrónomo, al terminar: lo que se tocó mal (o de más), en rojo junto a la nota («mano:índice» → tecla). */
+  let resultGhosts = $state(new Map<string, string>());
   /** Fallos seguidos en el momento de ahora: sin teclado, los nombres solo a partir del segundo. */
   let misses = $state(0);
   let errors = $state(0);
@@ -266,7 +268,7 @@
           // La continuación de una ligadura no se toca: lleva el color de su nota.
           // La nota de ahora, tuya o del ejemplo, lleva el mismo fondo fosforito.
           highlight: demo.tags.has(`${hand}:${n.tied ? k + j - 1 : k + j}`) || (!n.tied && current.has(k + j)),
-          ghost: ghost && ghost.hand === hand && ghost.index === k + j ? ghost.key : undefined,
+          ghost: ghost && ghost.hand === hand && ghost.index === k + j ? ghost.key : resultGhosts.get(`${hand}:${k + j}`),
           color: n.tied ? COLORS[states[hand][k + j - 1]] : COLORS[states[hand][k + j]],
           chord: hand === 0 ? chordAtNote.get(k + j)?.symbol : undefined,
           chordColor: hand === 0 ? chordColor(k + j) : undefined,
@@ -353,7 +355,9 @@
     const m: Record<number, Mark> = {};
     // Ayuda solo tras un fallo: se marcan las notas que faltan del momento actual.
     if (wrongKey !== null) {
-      const target = phase === 'prepare' ? firstNotes : !tempo && ev < events.length ? keysOf(events[ev]) : [];
+      // Al colocar las manos, se marcan enseguida; tocando, al segundo fallo (como en todos los ejercicios).
+      const reveal = misses >= 2 && settings.revealAnswer;
+      const target = phase === 'prepare' || phase === 'ready' ? firstNotes : !tempo && ev < events.length && reveal ? keysOf(events[ev]) : [];
       for (const n of target) if (!pressed.includes(n)) m[n] = 'target';
       m[wrongKey] = 'wrong';
     }
@@ -372,8 +376,14 @@
     if (complete(events[0], pressed)) {
       pressed = [];
       wrongKey = null;
-      phase = tempo ? 'ready' : 'playing';
-      singPickup();
+      // Con metrónomo, las manos ya están en su sitio: arranca la cuenta (sin ir a la tableta).
+      if (tempo) {
+        phase = 'ready';
+        start();
+      } else {
+        phase = 'playing';
+        singPickup();
+      }
     }
   }
 
@@ -522,12 +532,27 @@
       }
     });
     states = next;
+    // En la partitura: la nota equivocada en su altura y las de más junto a la nota más cercana en el tiempo.
+    const flats = keyFlats(piece.key ?? 'C');
+    const ghosts = new Map<string, string>();
+    const put = (ref: Ref | undefined, midi: number) => {
+      if (!ref || ghosts.has(`${ref.hand}:${ref.index}`)) return;
+      const n = hands[ref.hand][ref.index];
+      ghosts.set(`${ref.hand}:${ref.index}`, vexSpelled(n.ottava ? midi - 12 : midi, flats));
+    };
+    r.hits.forEach((h, k) => h.status === 'wrong' && h.played !== undefined && put(expected[k].refs[0], h.played));
+    for (const p of r.extras) {
+      const near = expected.reduce((a, b) => (Math.abs(b.time - p.time) < Math.abs(a.time - p.time) ? b : a), expected[0]);
+      if (near && Math.abs(near.time - p.time) < t.beatMs) put(near.refs[0], p.midi);
+    }
+    resultGhosts = ghosts;
     const wrong = r.hits.filter((h) => h.status === 'wrong').length;
     const missed = r.hits.filter((h) => h.status === 'miss').length;
     const onTime = r.hits.filter((h) => h.status === 'perfect' || h.status === 'good').length;
     const correct = wrong === 0 && missed === 0 && r.score >= 0.8 && r.extras.length <= 1;
     const lines = [`${onTime}/${expected.length} notas a tiempo.`];
-    if (wrong) lines.push(`${wrong} nota${wrong > 1 ? 's' : ''} equivocada${wrong > 1 ? 's' : ''}.`);
+    if (wrong) lines.push(`${wrong} nota${wrong > 1 ? 's' : ''} equivocada${wrong > 1 ? 's' : ''} (en rojo, lo que tocaste).`);
+    if (r.extras.length) lines.push(`${r.extras.length} nota${r.extras.length > 1 ? 's' : ''} de más.`);
     const tip = timingTip(r);
     if (tip) lines.push(tip);
     if (missed) lines.push('Si se te escapa una mano, practica cada mano sola a tu ritmo y vuelve a juntarlas.');
@@ -615,7 +640,8 @@
 
   function onNote(e: NoteEvent) {
     if (e.type !== 'on') return;
-    if (phase === 'prepare') return prepareNote(e.midi);
+    // Antes de empezar, el primer acorde completo coloca las manos (y con metrónomo, arranca la cuenta).
+    if (phase === 'prepare' || phase === 'ready') return prepareNote(e.midi);
     sources.add(e.source);
     if (!tempo && phase === 'playing') freeNote(e.midi, e.velocity);
     else if (tempo && (phase === 'counting' || phase === 'playing')) {
@@ -665,7 +691,7 @@
   <p class="ex-head"><strong>{piece.title}</strong><span>{subtitle}</span></p>
   <!-- Botones de acción, en la cabecera de la lección (junto a la barra de progreso). -->
   <div class="header-actions" use:toHeader>
-    {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar (Espacio)</button>{/if}
+    {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar</button>{/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={hasFingers} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if !(memory && !summary)}<CountsToggle />{/if}
@@ -673,7 +699,7 @@
     <KeyboardToggle />
     <FullscreenButton />
     {#if summary && !(autoNext && summary.correct)}
-      <button class="primary" onclick={onnext}>{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')} (Enter)</button>
+      <button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')}</button>
     {/if}
   </div>
   {#if retry}<p class="ex-retry">Repaso de un fallo</p>{/if}
@@ -731,17 +757,21 @@
       {#if wrongKey !== null}
         <span>Tocaste {noteName(wrongKey)}. {settings.hideKeyboard ? `Las primeras notas: ${firstByHand}.` : 'Las primeras notas están marcadas en el teclado.'}</span>
       {:else}
-        <span class="ex-next">Coloca las manos tocando las primeras notas: {firstByHand}.</span>
+        <span class="ex-next">Coloca las manos tocando las primeras notas: {firstByHand}.{tempo ? ' Al tocarlas, empieza un compás de cuenta.' : ''}</span>
       {/if}
     {:else if phase === 'ready'}
-      <span class="ex-next">Pulsa Empezar (Espacio): primero suena un compás de cuenta.</span>
+      {#if wrongKey !== null}
+        <span>Tocaste {noteName(wrongKey)}. Las primeras notas: {firstByHand}.</span>
+      {:else}
+        <span class="ex-next">Toca las primeras notas ({firstByHand}) y empieza un compás de cuenta.</span>
+      {/if}
     {:else if phase === 'counting'}
       <span class="big">Prepárate…</span>
     {:else if phase === 'playing' && tempo}
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
-      {#if wrongKey !== null && settings.hideKeyboard && misses < 2}
-        <strong>Esa no: la roja es la que tocaste. Compárala con la marcada y vuelve a leer.</strong>
+      {#if wrongKey !== null && (misses < 2 || !settings.revealAnswer)}
+        <strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {sing ? 'Aquí va:' : 'Aquí van'} {yours(events[ev]).map(refName).join(' y ')}.

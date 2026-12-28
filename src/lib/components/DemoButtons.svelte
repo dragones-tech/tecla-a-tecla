@@ -22,9 +22,9 @@
 
 <div class="demo">
   {#if demo.playing}
-    <button class="secondary" onclick={() => demo.stop()}>■ Parar (R)</button>
+    <button class="secondary" onclick={() => demo.stop()}>■ Parar</button>
   {:else}
-    <button class="secondary" onclick={() => listen(false)}>▶ Escuchar (R)</button>
+    <button class="secondary" onclick={() => listen(false)}>▶ Escuchar</button>
     {#if !simple}<button class="link" onclick={() => listen(true)}>Más despacio</button>{/if}
   {/if}
   {#if fingers}

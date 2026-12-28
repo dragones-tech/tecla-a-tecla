@@ -136,6 +136,13 @@
         .catch(() => sessionStorage.removeItem(ACTIVE))
         .finally(() => (restoring = false));
     const uninstall = installComputerKeyboard();
+    // Un botón tocado con el dedo o el ratón no se queda con el foco: si no, Espacio o Enter lo volverían a pulsar
+    // además de hacer lo suyo (Empezar, Continuar). Con el tabulador, el foco se mantiene.
+    const unfocus = (e: PointerEvent) => {
+      const b = (e.target as Element | null)?.closest?.('button');
+      if (b) setTimeout(() => b.blur(), 0);
+    };
+    window.addEventListener('pointerup', unfocus);
     // Si el permiso MIDI ya se concedió antes, conectar sin preguntar.
     navigator.permissions
       ?.query({ name: 'midi' as PermissionName })
@@ -153,6 +160,7 @@
     window.addEventListener('pointerdown', close);
     return () => {
       uninstall();
+      window.removeEventListener('pointerup', unfocus);
       window.removeEventListener('pointerdown', close);
     };
   });
@@ -243,7 +251,7 @@
                 <input type="checkbox" bind:checked={settings.pianoOut} />
               </label>
               <label class="row">
-                <span>Mostrar la respuesta al tercer fallo</span>
+                <span>Mostrar la respuesta al segundo fallo</span>
                 <input type="checkbox" bind:checked={settings.revealAnswer} />
               </label>
               <div class="mode">
