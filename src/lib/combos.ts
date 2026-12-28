@@ -171,9 +171,11 @@ function schmitt1(): Combo {
   };
 }
 
-/** Schmitt n.º 34: Do sostenido (pulgar derecho, meñique izquierdo) bajo semicorcheas, y Sol final. */
-function schmitt34(): Combo {
-  const run = [G, F, E, D, E, D, E, F, G, F, E, D, E, D, E, F];
+/**
+ * Schmitt n.º 34–39: Do sostenido (pulgar derecho, meñique izquierdo) bajo un compás de semicorcheas, y la nota
+ * final. Las dos manos a la octava, el mismo dibujo. Leídos del escaneo (p. 3) a 500 ppp.
+ */
+function schmittHeld(n: number, bar: number[], final: number): Combo {
   const both = (pc: number, b: number): ComboStep => ({
     notes: [
       { midi: 60 + pc, finger: fingerFor(0, pc), hand: 0 },
@@ -181,23 +183,24 @@ function schmitt34(): Combo {
     ],
     beats: b,
   });
-  const steps = run.map((pc) => both(pc, 0.25)).concat(both(G, 1));
+  const steps = bar.map((pc) => both(pc, 0.25)).concat(both(final, 1));
   steps[0] = { ...steps[0], notes: [{ midi: 60, finger: 1, hand: 0 }, ...steps[0].notes, { midi: 48, finger: 5, hand: 1 }] };
   return {
-    id: 'schmitt-34',
-    title: 'Schmitt n.º 34 · nota sostenida',
-    source: 'Schmitt, Op. 16, n.º 34 (dominio público)',
+    id: `schmitt-${n}`,
+    title: `Schmitt n.º ${n} · nota sostenida`,
+    source: `Schmitt, Op. 16, n.º ${n} (dominio público)`,
     hands: 'both',
     stage: 1,
     bpm: [40, 96],
     hint: 'Sostén el Do todo el compás (pulgar en la derecha, meñique en la izquierda) mientras los otros dedos tocan.',
     holds: [
-      { midi: 60, hand: 0, from: 0, to: 16 },
-      { midi: 48, hand: 1, from: 0, to: 16 },
+      { midi: 60, hand: 0, from: 0, to: bar.length },
+      { midi: 48, hand: 1, from: 0, to: bar.length },
     ],
     steps,
   };
 }
+const times = (xs: number[], k: number) => Array.from({ length: k }, () => xs).flat();
 
 export const COMBOS: Combo[] = [
   // Mano derecha (Nos. 1–10).
@@ -241,7 +244,12 @@ export const COMBOS: Combo[] = [
   // Manos juntas, en paralelo.
   schmitt1(),
   // Independencia: una nota sostenida.
-  schmitt34(),
+  schmittHeld(34, times([G, F, E, D, E, D, E, F], 2), G),
+  schmittHeld(35, times([E, G, F, D], 4), E),
+  schmittHeld(36, times([E, F, D, G], 4), E),
+  schmittHeld(37, times([E, F, E, F, D, G, D, G], 2), E),
+  schmittHeld(38, times([E, D, F, E, D, G, F, G], 2), E),
+  schmittHeld(39, times([E, G, D, F], 4), E),
 ];
 
 export const getCombo = (id: string) => COMBOS.find((c) => c.id === id);

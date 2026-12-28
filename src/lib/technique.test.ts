@@ -114,3 +114,15 @@ test('acordes de nuestras piezas: digitación de cada acorde y compases completo
   assert.deepEqual(c.steps[1].notes.map((n) => [n.midi, n.finger]), [[47, 5], [53, 2], [55, 1]]);
   assert.equal(comboBeats(getCombo('acordes-oda-manos')!), 32);
 });
+
+test('Schmitt n.º 34–39: un compás sobre el Do sostenido y la nota final', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  for (let n = 34; n <= 39; n++) {
+    const c = getCombo(`schmitt-${n}`)!;
+    assert.equal(comboBeats(c), 5, `${n}`);
+    assert.equal(c.holds![0].to, 16);
+  }
+  const rh = getCombo('schmitt-37')!.steps.slice(0, 8).map((s, i) => s.notes[i === 0 ? 1 : 0].midi);
+  assert.deepEqual(rh, [64, 65, 64, 65, 62, 67, 62, 67]);
+});
