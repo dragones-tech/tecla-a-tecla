@@ -328,6 +328,25 @@ Se entra con el botón «🏋 Gimnasio» del inicio. Es para practicar cuando qu
   - Descartadas por falta de fuente verificable: Jingle Bells, Los pollitos dicen y Cumpleaños feliz (la partitura de Wikipedia tiene el compás mal sumado).
 - **Lo que ya sabes**: las piezas de lecciones superadas, a tu ritmo y sin contar.
 
+### 🖐 Dedos: técnica y «memoria muscular» (28/12/2026)
+
+Como los libros de técnica paralelos de los métodos (Faber *Technique & Artistry*, los ejercicios de Beyer y Schmitt que usan los profesores), pero medidos con lo que envía el piano. El piano no sabe qué dedo se usó; la digitación de cada combo es fija y está a la vista, así que cada nota es un dedo.
+
+- **Controles** (gimnasio): sale «Derecha 4» con el dibujo de las manos y se toca esa tecla en la posición de Do (derecha Do4–Sol4, izquierda Do3–Sol3), por mano o las dos mezcladas. Si fallas, te dice qué dedo tocaste. 60 s, con récord; los dedos que más fallas salen más.
+- **Combos** (fuentes de dominio público, sin inventar patrones ni digitación):
+  - **Beyer Op. 101**, «ejercicios para los dedos» n.º 1–10 de cada mano (p. 8 de la edición Universal Edition n.º 167, archive.org/details/beyervorschule). La repetición se toca dos veces, como está escrita; octavas como en el libro (derecha Do5–Sol5, izquierda Do4–Sol4 en clave de Sol). La digitación impresa coincide con la posición fija.
+  - **Schmitt Op. 16** (edición Karl Schumann, Tiflis, en Wikimedia Commons): n.º 1 (manos juntas a la octava, con la digitación impresa) y n.º 34 (Do sostenido bajo semicorcheas: independencia; sin digitación impresa, la de la posición). Leídos del escaneo.
+  - Descartado: la copia de archive.org que replica los archivos de IMSLP (sería saltarse su puerta de descarga).
+- **Cómo se juega cada combo**:
+  1. Suena en el piano (Escuchar) con la partitura y el número de dedo sobre cada nota.
+  2. Se copia a tu ritmo con la tecla siguiente marcada, hasta que sale bien 3 veces seguidas (en una lección, 1).
+  3. Con metrónomo, repetición tras repetición (arranca sola o con la primera nota): 3 limpias seguidas suben 8 bpm («tres veces bien y subimos»). Récord = el tempo más alto sin fallos.
+  4. Después de cada repetición, el informe: a tiempo, regularidad, legato (cuándo se suelta cada tecla), fuerza de cada dedo (velocidad), sincronía entre manos, acordes, y si se soltó una nota sostenida. Da un único consejo, lo que peor salió, en palabras de profesor (Beyer: «cada dedo se levanta en el momento justo en que el siguiente toca»).
+- **Mezcla**: los combos que ya dominas, al azar (práctica variada, *contextual interference*).
+- **En el curso**: las lecciones de Melodías (m-l1 a m-l5) empiezan con 2 combos de Beyer de la derecha, y las de Manos juntas (h-l1 a h-l4) con los de la izquierda: unos 2 minutos de calentamiento, como Alfred con el ejercicio antes de la pieza. Basta una repetición limpia con metrónomo. Si ya lo dominas (también desde el gimnasio), empieza directo con metrónomo: «Este ya lo tienes».
+- **Gimnasio abierto**: todo se puede jugar aunque no hayas llegado. «Recomendado ahora» marca el primer combo ya llegado en el curso y no dominado; los demás dicen «Aún no llega en el curso: juega igual».
+
 ### Pendiente
+- Técnica: manos en espejo (movimiento contrario) y acordes y paso del pulgar, cuando haya fuente verificada; más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.
