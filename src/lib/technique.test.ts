@@ -94,3 +94,13 @@ test('Beyer en espejo: n.º 4 como en el escaneo', async () => {
   assert.deepEqual(c.steps.slice(0, 8).map((s) => s.notes[1].midi), [65, 64, 62, 60, 59, 60, 62, 64]);
   assert.deepEqual(c.steps.at(-1)!.notes.map((n) => n.midi), [71, 65]);
 });
+
+test('paso del pulgar: compases completos y digitación impresa', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  assert.equal(comboBeats(getCombo('merz-r')!), 16);
+  assert.equal(comboBeats(getCombo('rohde-r')!), 8);
+  assert.equal(comboBeats(getCombo('rohde-l')!), 4);
+  assert.equal(comboBeats(getCombo('rohde-escala-r')!), 8);
+  assert.deepEqual(getCombo('rohde-escala-r')!.steps.map((s) => s.notes[0].finger), [1, 2, 3, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 3, 2, 1]);
+});

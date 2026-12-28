@@ -1706,6 +1706,7 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 's-l1',
+        warmup: ['merz-r', 'rohde-r'],
         title: 'Do mayor, mano derecha',
         description: 'El pulgar pasa por debajo después del Mi. A tu ritmo: lo importante es que sea regular.',
         intro: [
@@ -1734,6 +1735,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 's-l2',
+        warmup: ['merz-l', 'rohde-l'],
         title: 'Do mayor, mano izquierda',
         description: 'Al subir, el dedo 3 cruza por encima del pulgar después del Sol.',
         intro: [
@@ -1755,6 +1757,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 's-l3',
+        warmup: ['rohde-escala-r'],
         title: 'Do mayor con metrónomo',
         description: 'Una nota por pulso, a 60 bpm.',
         type: 'scale',

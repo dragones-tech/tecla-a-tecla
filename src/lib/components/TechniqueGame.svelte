@@ -139,6 +139,7 @@
   const upper = $derived.by(() => (combo.hands === 'left' ? staff(1) : staff(0)));
   const lower = $derived.by(() => (combo.hands === 'both' ? staff(1) : undefined));
   /** Como en Beyer: si la izquierda no baja del Sol3, en clave de Sol (sin líneas adicionales). */
+  // svelte-ignore state_referenced_locally
   const lowerTreble = combo.steps.every((s) => s.notes.every((n) => n.hand === 0 || n.midi >= 55));
 
   const marks = $derived.by((): Record<number, Mark> => {

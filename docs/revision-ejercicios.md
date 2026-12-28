@@ -336,6 +336,16 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
 - **Combos** (fuentes de dominio público, sin inventar patrones ni digitación):
   - **Beyer Op. 101**, «ejercicios para los dedos» n.º 1–10 de cada mano (p. 8 de la edición Universal Edition n.º 167, archive.org/details/beyervorschule). La repetición se toca dos veces, como está escrita; octavas como en el libro (derecha Do5–Sol5, izquierda Do4–Sol4 en clave de Sol). La digitación impresa coincide con la posición fija.
   - **Schmitt Op. 16** (edición Karl Schumann, Tiflis, en Wikimedia Commons): n.º 1 (manos juntas a la octava, con la digitación impresa) y n.º 34 (Do sostenido bajo semicorcheas: independencia; sin digitación impresa, la de la posición). Leídos del escaneo.
+  - **Beyer, p. 9, a dos manos n.º 1–8: en espejo** (movimiento contrario). Derecha Si4–Fa5, izquierda Si3–Fa4: así los semitonos caen en el mismo sitio y el espejo es exacto. Las cabezas de nota se leyeron del escaneo a 500 ppp con una herramienta que detecta su posición en el pentagrama. La izquierda va en clave de Sol, como en el libro. Son el calentamiento de «Movimiento contrario» (h-l4) y de h-l6.
+  - **Paso del pulgar** (calentamiento de las lecciones de escala de Do, s-l1 a s-l3):
+    - **Merz**, *Piano Method* (Brainard, c1885), p. 87, «Preparatory Exercises for Scales». Archive.org (Universidad de Toronto), marcado «NOT_IN_COPYRIGHT». Solo dedos 1 y 2 a lo largo de una octava, cada mano.
+    - **Rohde**, *Klavierschule* Op. 100 (ed. Bohm), p. 35. Archive.org, con marca de dominio público. Ejercicios 1-2-3-1 de cada mano y la escala de Do con la mano derecha.
+    - Toda la digitación está impresa.
+  - **Acordes: todavía no.**
+    - No apareció un ejercicio de acordes para principiante con digitación y fuente segura.
+    - Lo más cercano es Rohde n.º 56 (acordes de la izquierda), pero un acorde no se lee con seguridad.
+    - Siguiente candidato: Urbach, *Preis-Klavierschule*, n.º 191–197 («Hauptdreiklänge»). Hay que comprobar antes las fechas del autor.
+  - Beyer ya trae una parte para «el maestro» (p. 10, a tres manos), útil para la idea del profesor.
   - Descartado: la copia de archive.org que replica los archivos de IMSLP (sería saltarse su puerta de descarga).
 - **Cómo se juega cada combo**:
   1. Suena en el piano (Escuchar) con la partitura y el número de dedo sobre cada nota.
@@ -347,6 +357,6 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
 - **Gimnasio abierto**: todo se puede jugar aunque no hayas llegado. «Recomendado ahora» marca el primer combo ya llegado en el curso y no dominado; los demás dicen «Aún no llega en el curso: juega igual».
 
 ### Pendiente
-- Técnica: manos en espejo (movimiento contrario) y acordes y paso del pulgar, cuando haya fuente verificada; más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
+- Técnica: acordes, cuando haya fuente verificada (Urbach); más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

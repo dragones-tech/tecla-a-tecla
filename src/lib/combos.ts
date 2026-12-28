@@ -63,6 +63,64 @@ function mirror(n: number, fingers: number[], final: number, beats: 3 | 4): Comb
   };
 }
 
+// Paso del pulgar, antes de la escala. Digitación impresa en cada nota.
+// - Merz, Piano Method (Brainard, Nueva York, c1885), p. 87, «Preparatory Exercises for Scales»; archive.org,
+//   Universidad de Toronto, «NOT_IN_COPYRIGHT» (Karl Merz murió en 1890).
+// - Rohde, Klavierschule Op. 100 (ed. Carl Bohm, Ries & Erler, Berlín), p. 35, «Das Ueber- und Untersetzen der
+//   Finger. Die Tonleiter in C-dur»; archive.org, marca de dominio público (Rohde †1883, Bohm †1920).
+type Played = [midi: number, finger: number, beats: number];
+function line(id: string, title: string, source: string, hand: HandIx, notes: Played[], hint: string, repeat = false): Combo {
+  const steps = notes.map(([midi, finger, beats]): ComboStep => ({ notes: [{ midi, finger, hand }], beats }));
+  return { id, title, source, hands: hand === 0 ? 'right' : 'left', stage: 2, bpm: [50, 120], hint, steps: repeat ? [...steps, ...steps] : steps };
+}
+const e8 = (midis: number[], fingers: number[]): Played[] => midis.map((m, i) => [m, fingers[i], 0.5]);
+const MERZ = 'Merz, Piano Method (1885), p. 87 (dominio público)';
+const ROHDE = 'Rohde, Klavierschule Op. 100, p. 35 (dominio público)';
+const THUMB: Combo[] = [
+  line(
+    'merz-r',
+    'Merz · pulgar, derecha',
+    MERZ,
+    0,
+    e8([60, 62, 64, 65, 67, 69, 71, 72, 72, 71, 69, 67, 65, 64, 62, 60], [1, 2, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1]),
+    'Solo dedos 1 y 2: el pulgar pasa por debajo del 2 al subir, y el 2 pasa por encima del pulgar al bajar. La mano se desliza sin saltos.',
+    true,
+  ),
+  line(
+    'merz-l',
+    'Merz · pulgar, izquierda',
+    MERZ,
+    1,
+    e8([60, 59, 57, 55, 53, 52, 50, 48, 48, 50, 52, 53, 55, 57, 59, 60], [1, 2, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1]),
+    'Solo dedos 1 y 2: el pulgar pasa por debajo del 2 al bajar. La mano se desliza sin saltos.',
+    true,
+  ),
+  line(
+    'rohde-r',
+    'Rohde · 1-2-3 y pulgar, derecha',
+    ROHDE,
+    0,
+    [...e8([72, 74, 76, 77, 79, 77, 76, 74], [1, 2, 3, 1, 2, 1, 3, 2]), [72, 1, 4]],
+    'Después del 3, el pulgar pasa por debajo hasta el Fa; al volver, el 3 cruza por encima.',
+  ),
+  line(
+    'rohde-l',
+    'Rohde · 1-2-3 y pulgar, izquierda',
+    ROHDE,
+    1,
+    [...e8([72, 71, 69, 67, 69, 71], [1, 2, 3, 1, 3, 2]), [72, 1, 1]],
+    'Bajando, después del 3, el pulgar pasa por debajo hasta el Sol; al volver, el 3 cruza por encima.',
+  ),
+  line(
+    'rohde-escala-r',
+    'Rohde · escala de Do, derecha',
+    ROHDE,
+    0,
+    e8([72, 74, 76, 77, 79, 81, 83, 84, 84, 83, 81, 79, 77, 76, 74, 72], [1, 2, 3, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 3, 2, 1]),
+    'Una octava: el pulgar pasa por debajo después del 3 (en el Fa); al bajar, el 3 cruza por encima en el Mi.',
+  ),
+];
+
 /** Schmitt n.º 1: las dos manos a la octava (movimiento paralelo), Do–Sol–Do con la digitación impresa. */
 function schmitt1(): Combo {
   const bar = [C, D, E, F, G, F, E, D, C, D, E, F, G, F, E, D];
@@ -146,6 +204,8 @@ export const COMBOS: Combo[] = [
   mirror(6, [5, 4, 3, 4], 5, 4),
   mirror(7, [5, 4, 3, 2, 3, 4], 5, 3),
   mirror(8, [5, 4, 3, 2, 1, 2, 3, 4], 5, 4),
+  // Paso del pulgar.
+  ...THUMB,
   // Manos juntas, en paralelo.
   schmitt1(),
   // Independencia: una nota sostenida.
