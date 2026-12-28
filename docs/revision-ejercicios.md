@@ -348,7 +348,11 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - Miden que las tres notas caigan juntas y la fuerza de cada dedo.
     - Urbach (*Preis-Klavierschule*, n.º 191–197) queda como candidato, comprobando antes las fechas del autor.
   - A tu ritmo (antes del metrónomo) no se juzga la regularidad, porque no hay pulso.
-  - Beyer ya trae una parte para «el maestro» (p. 10, a tres manos), útil para la idea del profesor.
+  - **Schmitt n.º 34–39** (nota sostenida): el Do se sostiene bajo un compás de semicorcheas, las dos manos a la octava, y termina en la nota final. Leídos a ojo del escaneo (p. 3) a 500 ppp, porque la herramienta automática no funciona con ese papel oscuro.
+  - **«El maestro» de Beyer (pp. 10–11, a tres manos): todavía no.**
+    - La parte del alumno se lee bien: tema de 8 redondas, Do5 Re5 Mi5 Re5 Fa5 Mi5 Re5 Do5, dedos 1 2 3 2 4 3 2 1, y 6 variaciones.
+    - Los acordes del maestro salen como manchas en este escaneo: el bajo se lee, pero no cada nota del acorde, y no se adivinan.
+    - Falta otro escaneo de Beyer con mejor imprenta.
   - Descartado: la copia de archive.org que replica los archivos de IMSLP (sería saltarse su puerta de descarga).
 - **Cómo se juega cada combo**:
   1. Suena en el piano (Escuchar) con la partitura y el número de dedo sobre cada nota.
@@ -360,6 +364,6 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
 - **Gimnasio abierto**: todo se puede jugar aunque no hayas llegado. «Recomendado ahora» marca el primer combo ya llegado en el curso y no dominado; los demás dicen «Aún no llega en el curso: juega igual».
 
 ### Pendiente
-- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
+- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; «el maestro» de Beyer (pp. 10–11) con un escaneo legible, o los dúos de Diabelli Op. 149.
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.
