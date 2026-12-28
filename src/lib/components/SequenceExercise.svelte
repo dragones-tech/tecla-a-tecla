@@ -113,6 +113,11 @@
     demoFirst?: boolean;
     /** Se puede ver al instante si cada nota entra a tiempo (no en primera vista: ahí no se mira atrás). */
     instantAllowed?: boolean;
+    /**
+     * Con metrónomo: antes, una vuelta de práctica a tu ritmo, con ayuda y sin contar para la XP (como con un
+     * profesor: primero despacio, luego «tócamelo» a tempo). No en primera vista ni de memoria.
+     */
+    practiceFirst?: boolean;
     /** La digitación (above) es de la edición y se puede ocultar (piezas). En las escalas se ve siempre. */
     fingerToggle?: boolean;
     onanswer: (correct: boolean) => void;
@@ -156,6 +161,7 @@
     memory = false,
     demoFirst = false,
     instantAllowed = true,
+    practiceFirst = false,
   }: Props = $props();
   // svelte-ignore state_referenced_locally
   const beatsOfMeasure = (m: number) => measureBeats?.[m] ?? meter;
@@ -171,7 +177,7 @@
   let innerHeight = $state(typeof window === 'undefined' ? 1000 : window.innerHeight);
   const short = $derived(innerHeight < 820);
   // La pregunta no cambia mientras existe el componente (se recrea con cada pregunta).
-  const { starts, totalBeats, tempo, sounding, firstIndex, hasDynamics, measureOf } = (() => {
+  const { starts, totalBeats, sounding, firstIndex, hasDynamics, measureOf } = (() => {
     // Las notas de adorno se adelantan a la nota que adornan (no ocupan tiempo del compás).
     const starts = onsets(notes);
     const t = notes.reduce((a, n) => a + n.beats, 0);
@@ -191,7 +197,6 @@
     return {
       starts,
       totalBeats: t,
-      tempo: bpm !== null,
       sounding,
       firstIndex: sounding[0] ?? 0,
       hasDynamics: notes.some((n) => n.dynamic || n.hairpinStart),
@@ -200,6 +205,16 @@
   })();
   // svelte-ignore state_referenced_locally
   const first = notes[firstIndex].midi!;
+  /** Vuelta de práctica, a tu ritmo, antes de la de metrónomo (la que cuenta). */
+  // svelte-ignore state_referenced_locally
+  let practicing = $state(practiceFirst && bpm !== null && !memory && settings.practiceFirst);
+  let practiced = $state(false);
+  const tempo = $derived(bpm !== null && !practicing);
+  /** Al fallar, la nota de ahora parpadea en rojo: el aviso llega a donde se mira, la partitura. */
+  let flash = $state(-1);
+  let flashTimer = 0;
+  /** Con metrónomo, al terminar: el nombre de cada nota que se tocó mal (debajo de ella). */
+  let resultNames: (string | undefined)[] = $state([]);
 
   type NoteState = 'todo' | 'ok' | 'slip' | 'off' | 'bad';
   // svelte-ignore state_referenced_locally
@@ -228,7 +243,8 @@
   /** Números de conteo: los de la lección (figura nueva) o los que pida el alumno (y entonces cuentan como ayuda). */
   const showCounts = $derived(showMeter && !(memory && !summary) && settings.counts);
   $effect(() => {
-    if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
+    // En la práctica, las ayudas son gratis: es para aprender.
+    if (showCounts && !help.lessonCounts && !summary && !practicing) help.usedCounts = true;
   });
 
   /** Al instante (con metrónomo): cuándo entró cada nota, mientras se toca. Se borra un compás después. */
@@ -294,7 +310,13 @@
         hairpinEnd: n.hairpinEnd,
         // La nota de ahora, tuya o del ejemplo, lleva el mismo fondo fosforito.
         highlight: demo.tags.has(`0:${n.tied ? i - 1 : i}`) || (i === index && phase === 'playing' && !tempo),
-        color: n.tied ? COLORS[states[i - 1]] : COLORS[states[i]],
+        color: flash === i ? COLORS.bad : n.tied ? COLORS[states[i - 1]] : COLORS[states[i]],
+        // La respuesta, en la partitura: al segundo fallo, el nombre debajo de la nota (y al terminar con metrónomo,
+        // el de cada nota equivocada).
+        below:
+          !tempo && phase === 'playing' && i === index && wrongKey !== null && misses >= 2 && settings.revealAnswer
+            ? vexName(n.vex)
+            : resultNames[i],
         timing: (() => {
           const t = instant.get(i);
           // Visible hasta un compás después de su momento.
@@ -350,12 +372,18 @@
       wrongKey = null;
       misses = 0;
       advance();
-      if (index >= notes.length) finishFree();
+      if (index >= notes.length) {
+        if (practicing) endPractice(true);
+        else finishFree();
+      }
     } else {
       errors++;
       states[index] = 'slip';
       wrongKey = midi;
       misses++;
+      flash = index;
+      clearTimeout(flashTimer);
+      flashTimer = window.setTimeout(() => (flash = -1), 450);
     }
   }
 
@@ -372,6 +400,25 @@
       if (even < MIN_EVENNESS) lines.push('Intenta que todas las notas duren lo mismo, sobre todo en el paso del pulgar.');
     }
     end(correct, lines);
+  }
+
+  /** Fin de la práctica (o se salta): ahora, con metrónomo; la primera nota arranca la cuenta. */
+  function endPractice(done: boolean) {
+    if (!practicing) return;
+    demo.stop();
+    restartFree();
+    practicing = false;
+    practiced = done;
+    phase = 'ready';
+    if (done && settings.sounds) feedbackSound(true);
+  }
+
+  function practiceAgain() {
+    demo.stop();
+    restartFree();
+    practicing = true;
+    practiced = false;
+    phase = 'playing';
   }
 
   function restartFree() {
@@ -456,6 +503,10 @@
       if (ghosts[i] === undefined) ghosts[i] = vexSpelled(notes[i].ottava ? midi - 12 : midi, flats);
     };
     r.hits.forEach((h, k) => h.status === 'wrong' && h.played !== undefined && put(sounding[k], h.played));
+    resultNames = [];
+    r.hits.forEach((h, k) => {
+      if (h.status === 'wrong') resultNames[sounding[k]] = vexName(notes[sounding[k]].vex);
+    });
     for (const p of r.extras) {
       let best = -1;
       expected.forEach((x, k) => {
@@ -542,7 +593,11 @@
   onMount(() => {
     const unsub = input.subscribe(onNote);
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.key === 'Enter') {
+      if (e.key === 'Enter' && practicing && !e.repeat) {
+        // Saltar la práctica (también con Do8 desde el piano).
+        e.preventDefault();
+        endPractice(false);
+      } else if (e.code === 'Space' || e.key === 'Enter') {
         if (phase === 'ready') {
           e.preventDefault();
           start();
@@ -560,6 +615,7 @@
       unsub();
       window.removeEventListener('keydown', onKey);
       clearTimeout(timer);
+      clearTimeout(flashTimer);
       track?.stop();
       stopScheduled();
       demo.stop();
@@ -580,6 +636,9 @@
   <!-- Botones de acción, en la cabecera de la lección (junto a la barra de progreso). -->
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar</button>{/if}
+    {#if practicing}
+      <button class="secondary" onclick={() => endPractice(false)} title="También con la tecla más aguda del piano (Do8) o Enter">Saltar práctica</button>
+    {/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={fingerToggle} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if showMeter && !(memory && !summary)}<CountsToggle />{/if}
@@ -647,11 +706,13 @@
         <span class="ex-next">Cuando lo tengas, toca la primera nota ({vexName(notes[firstIndex].vex)}) para empezar{tempo ? ': primero suena un compás de cuenta' : ''}.</span>
       {/if}
     {:else if phase === 'ready'}
+      {#if practiced}<strong>¡Práctica hecha! Ahora, con metrónomo: esta vuelta es la que cuenta.</strong>{/if}
       {#if wrongKey !== null}
         <span>Tocaste {noteName(wrongKey)}. La primera nota es {vexName(notes[firstIndex].vex)}{hidden ? '' : ' (marcada en el teclado)'}.</span>
       {:else}
         <span class="ex-next">Toca la primera nota ({vexName(notes[firstIndex].vex)}) y empieza un compás de cuenta.</span>
       {/if}
+      {#if practiceFirst && !memory}<button class="link" onclick={practiceAgain}>Practicar otra vez</button>{/if}
     {:else if phase === 'counting'}
       <span class="big">Prepárate…</span>
     {:else if phase === 'playing' && tempo}
@@ -664,7 +725,13 @@
           Tocaste {noteName(wrongKey)}. {slipHint ? slipHint(index) : `La nota resaltada es ${noteName(notes[index].midi!)}.`}
         </strong>
       {:else}
-        <span class="ex-next">{index === firstIndex ? 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.' : `${sounding.filter((i) => i < index).length}/${sounding.length}`}</span>
+        <span class="ex-next"
+          >{index === firstIndex
+            ? practicing
+              ? 'Práctica (no cuenta): a tu ritmo, sin metrónomo, solo cuentan las notas. Después la tocarás con metrónomo.'
+              : 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.'
+            : `${practicing ? 'Práctica: ' : ''}${sounding.filter((i) => i < index).length}/${sounding.length}`}</span
+        >
       {/if}
       {#if index > firstIndex}<button class="link" onclick={restartFree}>Empezar de nuevo</button>{/if}
     {:else if summary}

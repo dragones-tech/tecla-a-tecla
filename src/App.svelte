@@ -251,6 +251,10 @@
                 <input type="checkbox" bind:checked={settings.pianoOut} />
               </label>
               <label class="row">
+                <span>Practicar a tu ritmo antes de tocar con metrónomo</span>
+                <input type="checkbox" bind:checked={settings.practiceFirst} />
+              </label>
+              <label class="row">
                 <span>Mostrar la respuesta al segundo fallo</span>
                 <input type="checkbox" bind:checked={settings.revealAnswer} />
               </label>

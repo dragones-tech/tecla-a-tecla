@@ -75,6 +75,7 @@
     showTarget={true}
     requireEvenness={true}
     demoFirst={true}
+    practiceFirst={true}
     slipHint={(i) => `La siguiente es ${vexName(single.notes[i].vex)} (dedo ${single.fingers[i]}).`}
     range={single.range}
     {onanswer}
@@ -88,6 +89,7 @@
     {bpm}
     maxErrors={0}
     demoFirst={true}
+    practiceFirst={true}
     {onanswer}
     {onnext}
   />

@@ -292,6 +292,23 @@ Páginas de muestra revisadas:
   - El acierto da la mitad de XP, igual que «1 2 3».
 - **Cómo empareja cada tecla:** con la nota esperada más cercana en el tiempo dentro del margen, prefiriendo la de la misma altura. En las canciones con cifrado vale cualquier posición del acorde.
 
+### Práctica antes del metrónomo y feedback en la partitura (28/12/2026)
+
+- **Práctica primero.** En melodías, escalas y piezas con metrónomo, al entrar empieza una vuelta a tu ritmo, sin metrónomo.
+  - Tiene el feedback del modo libre y no cuenta para la XP.
+  - Al terminarla pasa sola a la vuelta con metrónomo, que es la que cuenta.
+  - «Saltar práctica» (o Do8 / Enter) la salta. «Practicar otra vez» la repite.
+  - Las ayudas («1 2 3», «Pulso») son gratis en la práctica.
+  - No aplica en primera vista (Paul Harris), en memoria ni al arreglar un compás.
+  - Ajuste de la app: «Practicar a tu ritmo antes de tocar con metrónomo» (encendido por defecto).
+- **El feedback, donde se mira (la partitura):**
+  - Al fallar, la nota de ahora parpadea en rojo.
+  - Al segundo fallo, su nombre aparece debajo («Re4 (D4)»), en lugar de marcarse solo en el teclado.
+  - En los acordes, cada nota se pinta de verde en cuanto está pulsada.
+  - Con metrónomo, en el resultado, cada nota equivocada lleva su nombre debajo, junto a la roja de lo que se tocó.
+- **No se ponen nombres fijos en todas las notas**: el ojo leería la palabra y no el pentagrama. Se enseña con notas guía (Faber).
+- **Postura:** la posición de Do (Alfred, Faber) es la de partida. Hay que sentarse frente a Mi4–Fa4, con los codos por delante del cuerpo. El teclado en pantalla sigue abajo, como en un piano real.
+
 ### Pendiente
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

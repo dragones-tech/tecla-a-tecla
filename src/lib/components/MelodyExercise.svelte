@@ -59,6 +59,7 @@
   {prepare}
   showTarget={false}
   requireEvenness={false}
+  practiceFirst={true}
   range={clef === 'treble' ? [48, 84] : [36, 72]}
   {onanswer}
   {onnext}

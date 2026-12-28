@@ -43,6 +43,8 @@
     demoFirst?: boolean;
     /** Se puede ver al instante si cada nota entra a tiempo (no en primera vista: ahí no se mira atrás). */
     instantAllowed?: boolean;
+    /** Con metrónomo: antes, una vuelta de práctica a tu ritmo, con ayuda y sin contar (ver SequenceExercise). */
+    practiceFirst?: boolean;
     onanswer: (correct: boolean) => void;
     onnext: () => void;
   }
@@ -61,6 +63,7 @@
     onfix,
     demoFirst = false,
     instantAllowed = true,
+    practiceFirst = false,
     onanswer,
     onnext,
   }: Props = $props();
@@ -175,8 +178,16 @@
     if (isBlack(hi)) hi++;
     return [lo, hi];
   })();
+  /** Vuelta de práctica, a tu ritmo, antes de la de metrónomo (la que cuenta). */
   // svelte-ignore state_referenced_locally
-  const tempo = bpm !== null;
+  let practicing = $state(practiceFirst && bpm !== null && !memory && settings.practiceFirst);
+  let practiced = $state(false);
+  const tempo = $derived(bpm !== null && !practicing);
+  /** Al fallar, las notas de ahora parpadean en rojo: el aviso llega a donde se mira, la partitura. */
+  let flash = $state(false);
+  let flashTimer = 0;
+  /** Con metrónomo, al terminar: el nombre de cada nota que se tocó mal («mano:índice»). */
+  let resultNames = $state(new Map<string, string>());
   // svelte-ignore state_referenced_locally
   const meter = piece.meter;
   const totalBeats = hands[0].reduce((a, n) => a + n.beats, 0);
@@ -218,7 +229,8 @@
   /** Números de conteo: los de la lección (figura nueva) o los que pida el alumno (y entonces cuentan como ayuda). */
   const showCounts = $derived(!(memory && !summary) && settings.counts);
   $effect(() => {
-    if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
+    // En la práctica, las ayudas son gratis: es para aprender.
+    if (showCounts && !help.lessonCounts && !summary && !practicing) help.usedCounts = true;
   });
 
   /** Al instante (con metrónomo): cuándo entró cada nota, mientras se toca. Se borra un compás después. */
@@ -307,7 +319,14 @@
           hidden: n.hidden,
           // Si la melodía la canta la app, su digitación sobra.
           above: hand === 0 && n.finger && !sing && showFingers ? String(n.finger) : undefined,
-          below: hand === 1 && n.finger && showFingers ? String(n.finger) : undefined,
+          below: (() => {
+            const finger = hand === 1 && n.finger && showFingers ? String(n.finger) : undefined;
+            // La respuesta, en la partitura: al segundo fallo, el nombre de cada nota de ahora (no en los acordes
+            // de cifrado, que ya llevan su letra); al terminar con metrónomo, el de las notas equivocadas.
+            const reveal = current.has(k + j) && wrongKey !== null && misses >= 2 && settings.revealAnswer && !(chordPart && hand === 1) && !(sing && hand === 0);
+            const name = reveal ? refName({ hand, index: k + j }) : resultNames.get(`${hand}:${k + j}`);
+            return name ? (finger ? `${finger} · ${name}` : name) : finger;
+          })(),
           dynamic: n.dynamic,
           hairpinStart: n.hairpinStart,
           hairpinEnd: n.hairpinEnd,
@@ -322,7 +341,14 @@
             if (!t || beat === null || t.beat <= beat - meter) return undefined;
             return { key: t.key, dx: t.dx, tone: t.tone };
           })(),
-          color: n.tied ? COLORS[states[hand][k + j - 1]] : COLORS[states[hand][k + j]],
+          color: (() => {
+            if (current.has(k + j)) {
+              if (flash) return COLORS.bad;
+              // En un acorde, cada nota se pinta de verde en cuanto sus teclas están pulsadas: se ve cuál falta.
+              if (n.midis.length && n.midis.every((m) => pressed.includes(m))) return COLORS.ok;
+            }
+            return n.tied ? COLORS[states[hand][k + j - 1]] : COLORS[states[hand][k + j]];
+          })(),
           chord: hand === 0 ? chordAtNote.get(k + j)?.symbol : undefined,
           chordColor: hand === 0 ? chordColor(k + j) : undefined,
         })),
@@ -464,7 +490,10 @@
         lastDone = { e, at: performance.now() };
         ev++;
         if (singing) singFrom(e.beat, events[ev]?.beat ?? totalBeats);
-        if (ev >= events.length) finishFree();
+        if (ev >= events.length) {
+          if (practicing) endPractice(true);
+          else finishFree();
+        }
       }
     } else {
       if (!slipped.has(ev)) errors++;
@@ -472,6 +501,9 @@
       for (const r of e.refs) states[r.hand][r.index] = 'slip';
       wrongKey = midi;
       misses++;
+      flash = true;
+      clearTimeout(flashTimer);
+      flashTimer = window.setTimeout(() => (flash = false), 450);
       // La nota que tocaba más cerca de la que sonó: ahí va la roja (con la octava escrita si va bajo 8va).
       let best: { hand: number; index: number; d: number } | null = null;
       for (const r of e.refs) {
@@ -496,6 +528,26 @@
     ];
     if (errors > 0 && errors <= maxErrors) lines.push('Se permite algún tropiezo, siempre que sigas adelante.');
     end(errors <= maxErrors, lines);
+  }
+
+  /** Fin de la práctica (o se salta): ahora, con metrónomo; las primeras notas arrancan la cuenta. */
+  function endPractice(done: boolean) {
+    if (!practicing) return;
+    demo.stop();
+    restartFree();
+    practicing = false;
+    practiced = done;
+    phase = 'ready';
+    if (done && settings.sounds) feedbackSound(true);
+  }
+
+  function practiceAgain() {
+    demo.stop();
+    restartFree();
+    practicing = true;
+    practiced = false;
+    phase = 'playing';
+    singPickup();
   }
 
   function restartFree() {
@@ -595,6 +647,12 @@
       ghosts.set(`${ref.hand}:${ref.index}`, vexSpelled(n.ottava ? midi - 12 : midi, flats));
     };
     r.hits.forEach((h, k) => h.status === 'wrong' && h.played !== undefined && put(expected[k].refs[0], h.played));
+    const names = new Map<string, string>();
+    r.hits.forEach((h, k) => {
+      const ref = expected[k].refs[0];
+      if (h.status === 'wrong' && ref && !(chordPart && ref.hand === 1)) names.set(`${ref.hand}:${ref.index}`, refName(ref));
+    });
+    resultNames = names;
     for (const p of r.extras) {
       const near = expected.reduce((a, b) => (Math.abs(b.time - p.time) < Math.abs(a.time - p.time) ? b : a), expected[0]);
       if (near && Math.abs(near.time - p.time) < t.beatMs) put(near.refs[0], p.midi);
@@ -712,7 +770,11 @@
     // como quien canta antes de que entre el piano.
     const pickup = phase === 'playing' ? window.setTimeout(singPickup, 700) : undefined;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.key === 'Enter') {
+      if (e.key === 'Enter' && practicing && !e.repeat) {
+        // Saltar la práctica (también con Do8 desde el piano).
+        e.preventDefault();
+        endPractice(false);
+      } else if (e.code === 'Space' || e.key === 'Enter') {
         if (phase === 'ready') {
           e.preventDefault();
           start();
@@ -731,6 +793,7 @@
       window.removeEventListener('keydown', onKey);
       clearTimeout(timer);
       clearTimeout(pickup);
+      clearTimeout(flashTimer);
       track?.stop();
       stopScheduled();
       demo.stop();
@@ -749,6 +812,9 @@
   <!-- Botones de acción, en la cabecera de la lección (junto a la barra de progreso). -->
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar</button>{/if}
+    {#if practicing}
+      <button class="secondary" onclick={() => endPractice(false)} title="También con la tecla más aguda del piano (Do8) o Enter">Saltar práctica</button>
+    {/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={hasFingers} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if !(memory && !summary)}<CountsToggle />{/if}
@@ -818,11 +884,13 @@
         <span class="ex-next">Coloca las manos tocando las primeras notas: {firstByHand}.{tempo ? ' Al tocarlas, empieza un compás de cuenta.' : ''}</span>
       {/if}
     {:else if phase === 'ready'}
+      {#if practiced}<strong>¡Práctica hecha! Ahora, con metrónomo: esta vuelta es la que cuenta.</strong>{/if}
       {#if wrongKey !== null}
         <span>Tocaste {noteName(wrongKey)}. Las primeras notas: {firstByHand}.</span>
       {:else}
         <span class="ex-next">Toca las primeras notas ({firstByHand}) y empieza un compás de cuenta.</span>
       {/if}
+      {#if practiceFirst && !memory}<button class="link" onclick={practiceAgain}>Practicar otra vez</button>{/if}
     {:else if phase === 'counting'}
       <span class="big">Prepárate…</span>
     {:else if phase === 'playing' && tempo}
@@ -834,12 +902,20 @@
         <strong>
           Tocaste {noteName(wrongKey)}. {sing ? 'Aquí va:' : 'Aquí van'} {yours(events[ev]).map(refName).join(' y ')}.
         </strong>
+      {:else if practicing && ev === 0}
+        <span class="ex-next">Práctica (no cuenta): a tu ritmo, sin metrónomo, solo cuentan las notas. Después la tocarás con metrónomo.</span>
       {:else if ev < events.length && symbolOf(events[ev])}
         <span class="ex-next">{chordPrompt(events[ev])}</span>
       {:else if ev < events.length && events[ev].midis.length > 1}
         <span class="ex-next">Toca a la vez: {events[ev].midis.length} notas{memory ? "" : ", las resaltadas"}.</span>
       {:else}
-        <span class="ex-next">{ev === 0 ? 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.' : `${ev}/${events.length}`}</span>
+        <span class="ex-next"
+          >{ev === 0
+            ? practicing
+              ? 'Práctica (no cuenta): a tu ritmo, sin metrónomo, solo cuentan las notas. Después la tocarás con metrónomo.'
+              : 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.'
+            : `${practicing ? 'Práctica: ' : ''}${ev}/${events.length}`}</span
+        >
       {/if}
       {#if ev > 0}<button class="link" onclick={restartFree}>Empezar de nuevo</button>{/if}
     {:else if summary}
