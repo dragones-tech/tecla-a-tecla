@@ -104,3 +104,13 @@ test('paso del pulgar: compases completos y digitación impresa', async () => {
   assert.equal(comboBeats(getCombo('rohde-escala-r')!), 8);
   assert.deepEqual(getCombo('rohde-escala-r')!.steps.map((s) => s.notes[0].finger), [1, 2, 3, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 3, 2, 1]);
 });
+
+test('acordes de nuestras piezas: digitación de cada acorde y compases completos', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  const c = getCombo('acordes-acordes-do-sol7')!;
+  assert.equal(comboBeats(c), 16);
+  assert.deepEqual(c.steps[0].notes.map((n) => [n.midi, n.finger]), [[48, 5], [52, 3], [55, 1]]);
+  assert.deepEqual(c.steps[1].notes.map((n) => [n.midi, n.finger]), [[47, 5], [53, 2], [55, 1]]);
+  assert.equal(comboBeats(getCombo('acordes-oda-manos')!), 32);
+});

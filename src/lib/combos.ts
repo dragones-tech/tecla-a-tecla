@@ -13,7 +13,13 @@
 // https://commons.wikimedia.org/wiki/File:Preparatory_exercises,_Op._16_(Aloys_Schmitt,_Karl_Schumann,_Tiflis).pdf
 // (dominio público). Las dos manos a la octava, en posición de Do. Desde el n.º 34, una nota se sostiene (redonda)
 // mientras los otros dedos tocan: independencia de los dedos. Sin digitación impresa: es la de la posición fija.
+//
+// Acordes: no hay (aún) un ejercicio de acordes de dominio público con digitación y fuente segura. Como hacen los
+// métodos (calentar con los acordes de la pieza que viene), se toman los acordes de la izquierda de nuestras propias
+// piezas, tal como están escritos, con la digitación que indica cada pieza: Do = Do-Mi-Sol (5-3-1), Sol7 = Si-Fa-Sol
+// (5-2-1), Fa = Do-Fa-La (5-2-1).
 import type { Combo, ComboStep, HandIx } from './technique.ts';
+import { getPiece } from './pieces.ts';
 
 const BEYER = 'Beyer, Op. 101, ejercicios para los dedos (dominio público)';
 const C = 0, D = 2, E = 4, F = 5, G = 7;
@@ -121,6 +127,28 @@ const THUMB: Combo[] = [
   ),
 ];
 
+const CHORD_FINGERS: Record<string, number[]> = { '48,52,55': [5, 3, 1], '47,53,55': [5, 2, 1], '48,53,57': [5, 2, 1] };
+/** Los acordes de la izquierda de una pieza, como combo. */
+function chordsOf(pieceId: string, title: string, bpm: [number, number]): Combo {
+  const piece = getPiece(pieceId);
+  const steps = piece.left!.flat().map((n): ComboStep => {
+    const midis = n.midis ?? [n.midi];
+    const fingers = CHORD_FINGERS[midis.join(',')];
+    if (!fingers) throw new Error(`Acorde sin digitación en ${pieceId}: ${midis}`);
+    return { notes: midis.map((midi, k) => ({ midi, finger: fingers[k], hand: 1 })), beats: n.beats };
+  });
+  return {
+    id: `acordes-${pieceId}`,
+    title,
+    source: `Los acordes de la izquierda de «${piece.title}», como en la pieza`,
+    hands: 'left',
+    stage: 1,
+    bpm,
+    hint: 'Los tres dedos caen a la vez, y al cambiar de acorde la mano se queda en su sitio: solo se mueven los dedos que cambian.',
+    steps,
+  };
+}
+
 /** Schmitt n.º 1: las dos manos a la octava (movimiento paralelo), Do–Sol–Do con la digitación impresa. */
 function schmitt1(): Combo {
   const bar = [C, D, E, F, G, F, E, D, C, D, E, F, G, F, E, D];
@@ -204,6 +232,10 @@ export const COMBOS: Combo[] = [
   mirror(6, [5, 4, 3, 4], 5, 4),
   mirror(7, [5, 4, 3, 2, 3, 4], 5, 3),
   mirror(8, [5, 4, 3, 2, 1, 2, 3, 4], 5, 4),
+  // Acordes (de nuestras piezas).
+  chordsOf('acordes-do-sol7', 'Acordes · Do y Sol7', [60, 120]),
+  chordsOf('acorde-fa', 'Acordes · Do, Fa y Sol7', [60, 120]),
+  chordsOf('oda-manos', 'Acordes · Oda a la alegría', [60, 132]),
   // Paso del pulgar.
   ...THUMB,
   // Manos juntas, en paralelo.

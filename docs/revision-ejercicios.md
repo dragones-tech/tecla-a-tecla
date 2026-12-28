@@ -341,10 +341,13 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - **Merz**, *Piano Method* (Brainard, c1885), p. 87, «Preparatory Exercises for Scales». Archive.org (Universidad de Toronto), marcado «NOT_IN_COPYRIGHT». Solo dedos 1 y 2 a lo largo de una octava, cada mano.
     - **Rohde**, *Klavierschule* Op. 100 (ed. Bohm), p. 35. Archive.org, con marca de dominio público. Ejercicios 1-2-3-1 de cada mano y la escala de Do con la mano derecha.
     - Toda la digitación está impresa.
-  - **Acordes: todavía no.**
-    - No apareció un ejercicio de acordes para principiante con digitación y fuente segura.
-    - Lo más cercano es Rohde n.º 56 (acordes de la izquierda), pero un acorde no se lee con seguridad.
-    - Siguiente candidato: Urbach, *Preis-Klavierschule*, n.º 191–197 («Hauptdreiklänge»). Hay que comprobar antes las fechas del autor.
+  - **Acordes: tomados de nuestras propias piezas.** No apareció un ejercicio de acordes de dominio público con digitación y fuente segura. Así que, como hacen los métodos al calentar con los acordes de la pieza que viene, los combos son los acordes de la izquierda de nuestras piezas, tal como están escritos y con la digitación de cada pieza:
+    - Do = Do-Mi-Sol (5-3-1), Sol7 = Si-Fa-Sol (5-2-1), Fa = Do-Fa-La (5-2-1).
+    - Tres combos: «Acordes de Do y Sol7», «Acorde de Fa» y la izquierda de «Oda a la alegría con acordes».
+    - Son el calentamiento de h-l6, h-l8 y cc-l2.
+    - Miden que las tres notas caigan juntas y la fuerza de cada dedo.
+    - Urbach (*Preis-Klavierschule*, n.º 191–197) queda como candidato, comprobando antes las fechas del autor.
+  - A tu ritmo (antes del metrónomo) no se juzga la regularidad, porque no hay pulso.
   - Beyer ya trae una parte para «el maestro» (p. 10, a tres manos), útil para la idea del profesor.
   - Descartado: la copia de archive.org que replica los archivos de IMSLP (sería saltarse su puerta de descarga).
 - **Cómo se juega cada combo**:
@@ -357,6 +360,6 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
 - **Gimnasio abierto**: todo se puede jugar aunque no hayas llegado. «Recomendado ahora» marca el primer combo ya llegado en el curso y no dominado; los demás dicen «Aún no llega en el curso: juega igual».
 
 ### Pendiente
-- Técnica: acordes, cuando haya fuente verificada (Urbach); más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
+- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; más números de Schmitt con nota sostenida (35–39); dúos de Diabelli Op. 149 para «el profesor».
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

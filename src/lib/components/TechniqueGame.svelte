@@ -179,7 +179,8 @@
     if (step < combo.steps.length) return;
     // Fin de una repetición: lo que se puede medir sin metrónomo (fuerza, legato, notas sostenidas).
     window.setTimeout(() => {
-      const a = analyzeTake(combo, hits);
+      // A tu ritmo no se juzga la regularidad (no hay pulso): solo fuerza, legato, acordes y notas sostenidas.
+      const a = { ...analyzeTake(combo, hits), evenness: 1 };
       const clean = repWrong === 0 && a.holdsBroken === 0;
       last = { a, clean };
       learnClean = clean ? learnClean + 1 : 0;

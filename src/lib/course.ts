@@ -2550,7 +2550,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l6',
-        warmup: ['beyer-m3', 'beyer-m4'],
+        warmup: ['beyer-m3', 'acordes-acordes-do-sol7'],
         block: 'repertorio',
         title: 'Melodía y acompañamiento',
         description: 'La derecha canta la melodía y la izquierda pone los acordes. Prepara cada cambio de acorde.',
@@ -2594,6 +2594,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l8',
+        warmup: ['acordes-acorde-fa'],
         block: 'repertorio',
         title: 'Manos juntas con metrónomo',
         description: 'Paralelo, contrario y la Oda a la alegría con acordes, a 72 bpm.',
@@ -2659,6 +2660,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'cc-l2',
+        warmup: ['acordes-oda-manos'],
         title: 'Oda a la alegría con cifrado',
         description: 'La melodía que ya conoces, ahora con la izquierda leyendo solo las letras.',
         intro: [
