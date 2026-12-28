@@ -149,6 +149,43 @@ function chordsOf(pieceId: string, title: string, bpm: [number, number]): Combo 
   };
 }
 
+/**
+ * Beyer, «Ejercicios a tres manos», n.º 1, Tema: el alumno toca la derecha sola (redondas, posición de Do5) y el
+ * maestro lo acompaña (bajo y acordes). Edición de E. Heu, París, 1850 («École préliminaire de piano», texto en
+ * francés y español), BnF VM8 S-106 (Gallica bpt6k312805r), imágenes en Wikimedia Commons, {{PD-France}}; pp. 6–7.
+ * La parte del alumno coincide con la edición Universal (UE 167, pp. 10–11), con la misma digitación.
+ */
+function beyerTrio1(): Combo {
+  const pupil: [number, number][] = [[72, 1], [74, 2], [76, 3], [74, 2], [77, 4], [76, 3], [74, 2], [72, 1]];
+  const C = [55, 60, 64], G5 = [55, 62], G = [55, 59, 62], G7 = [55, 62, 65], G7b = [53, 59, 62];
+  const bars: [bass: number, chords: number[][]][] = [
+    [48, [C, C, C, C]],
+    [47, [G5, G5, G5, G5]],
+    [48, [C, C, C, C]],
+    [43, [G, G, G, G]],
+    [47, [G7, G7, G7, G7]],
+    [48, [C, C, C, C]],
+    [43, [G, G, G7b, G7b]],
+  ];
+  const teacher: NonNullable<Combo['teacher']> = bars.flatMap(([bass, chords], b) => [
+    { beat: b * 4, midis: [bass], beats: 4 },
+    ...chords.map((midis, k) => ({ beat: b * 4 + k, midis, beats: 1 })),
+  ]);
+  const last = [52, 55, 60];
+  teacher.push({ beat: 28, midis: [48], beats: 4 }, { beat: 28, midis: last, beats: 1 }, { beat: 29, midis: last, beats: 1 }, { beat: 30, midis: last, beats: 2 });
+  return {
+    id: 'beyer-trio-1',
+    title: 'Beyer · a tres manos, con el maestro',
+    source: 'Beyer, Op. 101, ejercicios a tres manos n.º 1, Tema (dominio público)',
+    hands: 'right',
+    stage: 1,
+    bpm: [60, 112],
+    hint: 'Tú tocas las notas largas, legato, contando en voz alta «1, 2, 3, 4»; el piano toca la parte del maestro contigo.',
+    steps: pupil.map(([midi, finger]) => ({ notes: [{ midi, finger, hand: 0 }], beats: 4 })),
+    teacher,
+  };
+}
+
 /** Schmitt n.º 1: las dos manos a la octava (movimiento paralelo), Do–Sol–Do con la digitación impresa. */
 function schmitt1(): Combo {
   const bar = [C, D, E, F, G, F, E, D, C, D, E, F, G, F, E, D];
@@ -226,6 +263,8 @@ export const COMBOS: Combo[] = [
   { ...beyer(8, 1, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + C, finger: 5, hand: 1 }], beats: 4 })) },
   { ...beyer(9, 1, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + G, finger: 1, hand: 1 }], beats: 4 })) },
   beyer(10, 1, [G, F, E, D, C, D, E, F], G, 4),
+  // Con el maestro (a tres manos).
+  beyerTrio1(),
   // Manos juntas, en espejo (Beyer, ejercicios a dos manos 1–8).
   mirror(1, [1, 2, 1, 2], 1, 4),
   mirror(2, [1, 2, 3, 2], 1, 4),

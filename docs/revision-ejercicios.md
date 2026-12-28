@@ -349,21 +349,14 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - Urbach (*Preis-Klavierschule*, n.º 191–197) queda como candidato, comprobando antes las fechas del autor.
   - A tu ritmo (antes del metrónomo) no se juzga la regularidad, porque no hay pulso.
   - **Schmitt n.º 34–39** (nota sostenida): el Do se sostiene bajo un compás de semicorcheas, las dos manos a la octava, y termina en la nota final. Leídos a ojo del escaneo (p. 3) a 500 ppp, porque la herramienta automática no funciona con ese papel oscuro.
-  - **«El maestro» de Beyer (pp. 10–11, a tres manos): todavía no.**
-    - La parte del alumno se lee bien: tema de 8 redondas, Do5 Re5 Mi5 Re5 Fa5 Mi5 Re5 Do5, dedos 1 2 3 2 4 3 2 1, y 6 variaciones.
-    - Los acordes del maestro salen como manchas en este escaneo: el bajo se lee, pero no cada nota del acorde, y no se adivinan.
-    - Falta otro escaneo de Beyer con mejor imprenta.
-  - Descartado: la copia de archive.org que replica los archivos de IMSLP (sería saltarse su puerta de descarga).
-- **Cómo se juega cada combo**:
-  1. Suena en el piano (Escuchar) con la partitura y el número de dedo sobre cada nota.
-  2. Se copia a tu ritmo con la tecla siguiente marcada, hasta que sale bien 3 veces seguidas (en una lección, 1).
-  3. Con metrónomo, repetición tras repetición (arranca sola o con la primera nota): 3 limpias seguidas suben 8 bpm («tres veces bien y subimos»). Récord = el tempo más alto sin fallos.
-  4. Después de cada repetición, el informe: a tiempo, regularidad, legato (cuándo se suelta cada tecla), fuerza de cada dedo (velocidad), sincronía entre manos, acordes, y si se soltó una nota sostenida. Da un único consejo, lo que peor salió, en palabras de profesor (Beyer: «cada dedo se levanta en el momento justo en que el siguiente toca»).
-- **Mezcla**: los combos que ya dominas, al azar (práctica variada, *contextual interference*).
-- **En el curso**: las lecciones de Melodías (m-l1 a m-l5) empiezan con 2 combos de Beyer de la derecha, y las de Manos juntas (h-l1 a h-l4) con los de la izquierda: unos 2 minutos de calentamiento, como Alfred con el ejercicio antes de la pieza. Basta una repetición limpia con metrónomo. Si ya lo dominas (también desde el gimnasio), empieza directo con metrónomo: «Este ya lo tienes».
-- **Gimnasio abierto**: todo se puede jugar aunque no hayas llegado. «Recomendado ahora» marca el primer combo ya llegado en el curso y no dominado; los demás dicen «Aún no llega en el curso: juega igual».
+  - **Con el maestro: Beyer, a tres manos n.º 1, Tema.**
+    - Tú tocas la derecha sola: redondas Do5 Re5 Mi5 Re5 Fa5 Mi5 Re5 Do5, dedos 1 2 3 2 4 3 2 1, legato y contando en voz alta, como pide Beyer.
+    - Con el metrónomo, el piano toca a la vez la parte del maestro (bajo y acordes) y no se calla cuando tocas.
+    - Fuente: edición de E. Heu, París, 1850 («École préliminaire de piano», en francés y español), BnF VM8 S-106 (Gallica bpt6k312805r), imágenes en Wikimedia Commons con {{PD-France}}, pp. 6–7.
+    - El escaneo de Universal Edition tenía los acordes empastados; este se lee limpio. Revisé en el escaneo los compases 1 y 7.
+    - Var. 1 del maestro también está leída (los mismos acordes, con el bajo en blancas); falta leer la parte del alumno de esa variación.
 
 ### Pendiente
-- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; «el maestro» de Beyer (pp. 10–11) con un escaneo legible, o los dúos de Diabelli Op. 149.
+- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; las variaciones a tres manos de Beyer (edición Heu de 1850, pp. 6–7) y, más adelante, los dúos de Diabelli Op. 149.
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

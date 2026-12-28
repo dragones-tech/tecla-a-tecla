@@ -52,7 +52,7 @@ test('con metrónomo: emparejar, faltas y notas de más', () => {
 test('combos de Beyer: digitación de la posición y compases completos', async () => {
   const { COMBOS } = await import('./combos.ts');
   const { comboBeats } = await import('./technique.ts');
-  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 28);
+  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 29);
   for (const c of COMBOS.filter((c) => c.id.startsWith('beyer'))) {
     const beats = comboBeats(c);
     assert.ok(beats % 3 === 0 || beats % 4 === 0, c.id);
@@ -125,4 +125,14 @@ test('Schmitt n.º 34–39: un compás sobre el Do sostenido y la nota final', a
   }
   const rh = getCombo('schmitt-37')!.steps.slice(0, 8).map((s, i) => s.notes[i === 0 ? 1 : 0].midi);
   assert.deepEqual(rh, [64, 65, 64, 65, 62, 67, 62, 67]);
+});
+
+test('Beyer a tres manos: el maestro dura lo mismo que el alumno', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  const c = getCombo('beyer-trio-1')!;
+  assert.equal(comboBeats(c), 32);
+  const end = Math.max(...c.teacher!.map((t) => t.beat + t.beats));
+  assert.equal(end, 32);
+  assert.deepEqual(c.steps.map((s) => s.notes[0].finger), [1, 2, 3, 2, 4, 3, 2, 1]);
 });
