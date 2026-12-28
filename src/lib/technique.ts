@@ -161,7 +161,10 @@ export function analyzeTake(combo: Combo, hits: (NoteHit | undefined)[][]): Take
   const syncs: number[] = [];
   const spreads: number[] = [];
   combo.steps.forEach((s, i) => {
-    const on = (hand: HandIx) => s.notes.map((n, k) => (n.hand === hand ? hits[i]?.[k]?.on : undefined)).filter((x): x is number => x !== undefined);
+    // Las notas sostenidas no cuentan como acorde: entran a la vez, pero son otra voz.
+    const held = (n: ComboNote) => (combo.holds ?? []).some((h) => h.from === i && h.midi === n.midi && h.hand === n.hand);
+    const on = (hand: HandIx) =>
+      s.notes.map((n, k) => (n.hand === hand && !held(n) ? hits[i]?.[k]?.on : undefined)).filter((x): x is number => x !== undefined);
     const r = on(0);
     const l = on(1);
     if (r.length && l.length) syncs.push(Math.abs(Math.min(...r) - Math.min(...l)));

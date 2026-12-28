@@ -8,6 +8,11 @@
 // octavas escritas: derecha Do5–Sol5, izquierda Do4–Sol4 (en clave de Sol, como en el libro).
 // Beyer: «Cada dedo se levanta en el momento justo en que el siguiente toca la tecla. El movimiento, parejo, firme y
 // al principio lento. Cada número se repite hasta que el profesor está satisfecho».
+//
+// Schmitt, Vorübungen Op. 16 (Aloys Schmitt, †1866), edición de Karl Schumann (Tiflis), en Wikimedia Commons:
+// https://commons.wikimedia.org/wiki/File:Preparatory_exercises,_Op._16_(Aloys_Schmitt,_Karl_Schumann,_Tiflis).pdf
+// (dominio público). Las dos manos a la octava, en posición de Do. Desde el n.º 34, una nota se sostiene (redonda)
+// mientras los otros dedos tocan: independencia de los dedos. Sin digitación impresa: es la de la posición fija.
 import type { Combo, ComboStep, HandIx } from './technique.ts';
 
 const BEYER = 'Beyer, Op. 101, ejercicios para los dedos (dominio público)';
@@ -27,6 +32,34 @@ function beyer(n: number, hand: HandIx, repeat: number[], final: number, beats: 
     stage: 1,
     bpm: [60, 132],
     steps: [...repeat, ...repeat].map((pc) => step(pc, 1)).concat(step(final, beats)),
+  };
+}
+
+/** Schmitt n.º 34: Do sostenido (pulgar derecho, meñique izquierdo) bajo semicorcheas, y Sol final. */
+function schmitt34(): Combo {
+  const run = [G, F, E, D, E, D, E, F, G, F, E, D, E, D, E, F];
+  const both = (pc: number, b: number): ComboStep => ({
+    notes: [
+      { midi: 60 + pc, finger: fingerFor(0, pc), hand: 0 },
+      { midi: 48 + pc, finger: fingerFor(1, pc), hand: 1 },
+    ],
+    beats: b,
+  });
+  const steps = run.map((pc) => both(pc, 0.25)).concat(both(G, 1));
+  steps[0] = { ...steps[0], notes: [{ midi: 60, finger: 1, hand: 0 }, ...steps[0].notes, { midi: 48, finger: 5, hand: 1 }] };
+  return {
+    id: 'schmitt-34',
+    title: 'Schmitt n.º 34 · nota sostenida',
+    source: 'Schmitt, Op. 16, n.º 34 (dominio público)',
+    hands: 'both',
+    stage: 1,
+    bpm: [40, 96],
+    hint: 'Sostén el Do todo el compás (pulgar en la derecha, meñique en la izquierda) mientras los otros dedos tocan.',
+    holds: [
+      { midi: 60, hand: 0, from: 0, to: 16 },
+      { midi: 48, hand: 1, from: 0, to: 16 },
+    ],
+    steps,
   };
 }
 
@@ -54,6 +87,8 @@ export const COMBOS: Combo[] = [
   { ...beyer(8, 1, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + C, finger: 5, hand: 1 }], beats: 4 })) },
   { ...beyer(9, 1, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + G, finger: 1, hand: 1 }], beats: 4 })) },
   beyer(10, 1, [G, F, E, D, C, D, E, F], G, 4),
+  // Independencia: una nota sostenida.
+  schmitt34(),
 ];
 
 export const getCombo = (id: string) => COMBOS.find((c) => c.id === id);

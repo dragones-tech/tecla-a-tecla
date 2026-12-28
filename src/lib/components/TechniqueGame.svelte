@@ -103,6 +103,7 @@
 
   // --- La partitura del combo: cada mano en su pentagrama, con el número de dedo ---
   const DUR: Record<number, { duration: string; dotted?: boolean }> = {
+    0.25: { duration: '16' },
     0.5: { duration: '8' },
     1: { duration: 'q' },
     1.5: { duration: 'q', dotted: true },
@@ -275,7 +276,16 @@
   }
 
   const tip = $derived(last ? techniqueTip(last.a, combo.hands) : null);
-  const handName = (h: number) => (h === 0 ? 'Der.' : 'Izq.');
+  const metrics = $derived.by(() => {
+    if (!last) return '';
+    const a = last.a;
+    const out: string[] = [];
+    if (last.onTime) out.push(`Regularidad ${Math.round(a.evenness * 100)} %`);
+    if (a.legato) out.push(`Legato ${a.legato.ok}/${a.legato.ok + a.legato.cut + a.legato.blurred}`);
+    if (a.sync !== null) out.push(`Manos ${Math.round(a.sync)} ms`);
+    if (a.spread !== null) out.push(`Acordes ${Math.round(a.spread)} ms`);
+    return out.join(' · ');
+  });
   const maxForce = $derived(last ? Math.max(1, ...last.a.force.map((f) => f.avg)) : 1);
 
   onMount(() => {
@@ -348,18 +358,24 @@
     {/if}
     {#if last && phase !== 'counting' && phase !== 'playing'}
       <strong>{last.clean ? '✓ Limpia' : '✗ Todavía no'}{last.onTime ? ` · ${last.onTime}` : ''}</strong>
-      <span>
-        {#if last.onTime}Regularidad {Math.round(last.a.evenness * 100)} %{/if}{#if last.a.legato}{last.onTime ? ' · ' : ''}Legato {last.a.legato.ok}/{last.a.legato.ok + last.a.legato.cut + last.a.legato.blurred}{/if}{#if last.a.sync !== null}
-          · Manos {Math.round(last.a.sync)} ms{/if}{#if last.a.spread !== null}
-          · Acordes {Math.round(last.a.spread)} ms{/if}
-      </span>
+      <span>{metrics}</span>
       {#if last.a.force.length}
         <div class="force" title="Fuerza media de cada dedo">
-          {#each last.a.force as f (`${f.hand}:${f.finger}`)}
-            <div class="bar" class:weak={last.a.weakest?.hand === f.hand && last.a.weakest?.finger === f.finger}>
-              <i style:height="{(f.avg / maxForce) * 100}%"></i>
-              <small>{combo.hands === 'both' ? `${handName(f.hand)} ` : ''}{f.finger}</small>
-            </div>
+          {#each [0, 1] as h (h)}
+            {@const mine = last.a.force.filter((f) => f.hand === h)}
+            {#if mine.length}
+              <div class="hand">
+                <div class="bars">
+                  {#each mine as f (f.finger)}
+                    <div class="bar" class:weak={last.a.weakest?.hand === f.hand && last.a.weakest?.finger === f.finger}>
+                      <i style:height="{(f.avg / maxForce) * 100}%"></i>
+                      <small>{f.finger}</small>
+                    </div>
+                  {/each}
+                </div>
+                {#if combo.hands === 'both'}<small class="who">{h === 0 ? 'Derecha' : 'Izquierda'}</small>{/if}
+              </div>
+            {/if}
           {/each}
         </div>
       {/if}
@@ -386,12 +402,23 @@
   }
   .force {
     align-self: center;
-    justify-content: center;
+    display: flex;
+    gap: 1.6rem;
+    margin: 0.3rem 0;
+  }
+  .hand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bars {
     display: flex;
     gap: 0.4rem;
     align-items: flex-end;
     height: 4.2rem;
-    margin: 0.3rem 0;
+  }
+  .who {
+    font-size: 0.75rem;
   }
   .bar {
     display: flex;

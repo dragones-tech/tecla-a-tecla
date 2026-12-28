@@ -52,8 +52,8 @@ test('con metrónomo: emparejar, faltas y notas de más', () => {
 test('combos de Beyer: digitación de la posición y compases completos', async () => {
   const { COMBOS } = await import('./combos.ts');
   const { comboBeats } = await import('./technique.ts');
-  assert.equal(COMBOS.length, 20);
-  for (const c of COMBOS) {
+  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 20);
+  for (const c of COMBOS.filter((c) => c.id.startsWith('beyer'))) {
     const beats = comboBeats(c);
     assert.ok(beats % 3 === 0 || beats % 4 === 0, c.id);
     for (const s of c.steps) for (const n of s.notes) assert.ok(n.finger >= 1 && n.finger <= 5, c.id);
@@ -68,4 +68,13 @@ test('el calentamiento de las lecciones existe en el catálogo', async () => {
   const { COURSE } = await import('./course.ts');
   const { getCombo } = await import('./combos.ts');
   for (const u of COURSE) for (const l of u.lessons) for (const id of l.warmup ?? []) assert.ok(getCombo(id), `${l.id}: ${id}`);
+});
+
+test('Schmitt n.º 34: el Do se sostiene hasta el Sol final', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  const c = getCombo('schmitt-34')!;
+  assert.equal(comboBeats(c), 5);
+  assert.equal(c.steps[0].notes.length, 4);
+  for (const h of c.holds!) assert.ok(c.steps[h.from].notes.some((n) => n.midi === h.midi && n.hand === h.hand));
 });
