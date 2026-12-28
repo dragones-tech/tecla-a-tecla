@@ -28,7 +28,7 @@
     | { name: 'gym-drill'; drill: ReadingDrill; recordId?: string; run: number }
     | { name: 'gym-song'; song: Song; run: number }
     | { name: 'gym-piece'; ref: string; run: number }
-    | { name: 'gym-combo'; combo: Combo; run: number };
+    | { name: 'gym-combo'; combo: Combo; run: number; mix?: Combo[] };
 
   // Quién practica. Se recuerda solo en esta pestaña: al abrir la app de nuevo se vuelve a elegir,
   // para que nadie sume su práctica al perfil de otro.
@@ -341,7 +341,7 @@
       ondrill={(d) => (view = { name: 'gym-drill', drill: d, recordId: d.id, run: ++run })}
       onsong={(s) => (view = { name: 'gym-song', song: s, run: ++run })}
       onpiece={(ref) => (view = { name: 'gym-piece', ref, run: ++run })}
-      oncombo={(c) => (view = { name: 'gym-combo', combo: c, run: ++run })}
+      oncombo={(c, mix) => (view = { name: 'gym-combo', combo: c, run: ++run, mix })}
       onexit={() => (view = { name: 'home' })}
     />
   {:else if view.name === 'gym-drill'}
@@ -356,7 +356,18 @@
     {#key view.run}
       {@const combo = view.combo}
       <GymShell title="" onexit={() => (view = { name: 'gym' })}>
-        <TechniqueGame {combo} mastered={(progress.mastery[`combo:${combo.id}`] ?? 0) >= 0.8} onresult={gymResult} onnext={() => (view = { name: 'gym' })} />
+        <TechniqueGame
+          {combo}
+          mastered={!!view.mix || (progress.mastery[`combo:${combo.id}`] ?? 0) >= 0.8 || !!settings.gymBest[`combo:${combo.id}`]}
+          onresult={gymResult}
+          onnext={() => {
+            // Mezcla: otro combo al azar (nunca el mismo dos veces seguidas), como el entrenamiento variado.
+            const mix = view.name === 'gym-combo' ? view.mix : undefined;
+            if (!mix) return (view = { name: 'gym' });
+            const others = mix.filter((c) => c.id !== combo.id);
+            view = { name: 'gym-combo', combo: others[Math.floor(Math.random() * others.length)], run: ++run, mix };
+          }}
+        />
       </GymShell>
     {/key}
   {:else if view.name === 'gym-piece'}

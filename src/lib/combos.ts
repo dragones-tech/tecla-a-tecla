@@ -35,6 +35,28 @@ function beyer(n: number, hand: HandIx, repeat: number[], final: number, beats: 
   };
 }
 
+/** Schmitt n.º 1: las dos manos a la octava (movimiento paralelo), Do–Sol–Do con la digitación impresa. */
+function schmitt1(): Combo {
+  const bar = [C, D, E, F, G, F, E, D, C, D, E, F, G, F, E, D];
+  const both = (pc: number, b: number): ComboStep => ({
+    notes: [
+      { midi: 60 + pc, finger: fingerFor(0, pc), hand: 0 },
+      { midi: 48 + pc, finger: fingerFor(1, pc), hand: 1 },
+    ],
+    beats: b,
+  });
+  return {
+    id: 'schmitt-1',
+    title: 'Schmitt n.º 1 · manos juntas',
+    source: 'Schmitt, Op. 16, n.º 1 (dominio público)',
+    hands: 'both',
+    stage: 2,
+    bpm: [40, 96],
+    hint: 'Las dos manos a la vez, a la octava: que suene una sola nota, no dos.',
+    steps: [...bar, ...bar].map((pc) => both(pc, 0.25)).concat(both(C, 1)),
+  };
+}
+
 /** Schmitt n.º 34: Do sostenido (pulgar derecho, meñique izquierdo) bajo semicorcheas, y Sol final. */
 function schmitt34(): Combo {
   const run = [G, F, E, D, E, D, E, F, G, F, E, D, E, D, E, F];
@@ -87,6 +109,8 @@ export const COMBOS: Combo[] = [
   { ...beyer(8, 1, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + C, finger: 5, hand: 1 }], beats: 4 })) },
   { ...beyer(9, 1, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + G, finger: 1, hand: 1 }], beats: 4 })) },
   beyer(10, 1, [G, F, E, D, C, D, E, F], G, 4),
+  // Manos juntas, en paralelo.
+  schmitt1(),
   // Independencia: una nota sostenida.
   schmitt34(),
 ];

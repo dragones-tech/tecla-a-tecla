@@ -15,7 +15,8 @@
     ondrill: (d: ReadingDrill) => void;
     onsong: (s: GymSong) => void;
     onpiece: (ref: string) => void;
-    oncombo: (c: Combo) => void;
+    /** Con mix: la mezcla de combos dominados (se encadenan al azar). */
+    oncombo: (c: Combo, mix?: Combo[]) => void;
     onexit: () => void;
   }
 
@@ -30,6 +31,8 @@
   const lessonsOf = new Map<string, Lesson[]>();
   for (const u of COURSE) for (const l of u.lessons) for (const id of l.warmup ?? []) lessonsOf.set(id, [...(lessonsOf.get(id) ?? []), l]);
   const reached = (c: Combo) => (lessonsOf.has(c.id) ? lessonsOf.get(c.id)!.some((l) => acc.open(l)) : c.stage <= stageNow);
+  /** Dominados: con dominio alto o con récord en el gimnasio. */
+  const mastered = $derived(COMBOS.filter((c) => (progress.mastery[`combo:${c.id}`] ?? 0) >= 0.8 || settings.gymBest[`combo:${c.id}`]));
   const recommended = $derived(COMBOS.find((c) => reached(c) && (progress.mastery[`combo:${c.id}`] ?? 0) < 0.8)?.id ?? null);
 
   /** Piezas de lecciones ya superadas (en modo prueba, todas), sin repetir. */
@@ -74,6 +77,14 @@
     <h3>Combos</h3>
     <p class="why">Patrones de cinco dedos de los métodos clásicos. Cópialos y, con metrónomo, tres veces limpias seguidas suben el tempo.</p>
     <div class="cards">
+      <button
+        class="card"
+        disabled={mastered.length < 2}
+        onclick={() => oncombo(mastered[Math.floor(Math.random() * mastered.length)], mastered)}
+      >
+        <strong>🎲 Mezcla</strong>
+        <small>{mastered.length < 2 ? 'Domina al menos dos combos y se abre' : `Los ${mastered.length} que ya dominas, al azar`}</small>
+      </button>
       {#each COMBOS as c (c.id)}
         <button class="card" class:rec={c.id === recommended} onclick={() => oncombo(c)}>
           {#if c.id === recommended}<span class="tag">Recomendado ahora</span>{:else if !reached(c)}<span class="tag soft">Aún no llega en el curso: juega igual</span>{/if}

@@ -78,3 +78,10 @@ test('Schmitt n.º 34: el Do se sostiene hasta el Sol final', async () => {
   assert.equal(c.steps[0].notes.length, 4);
   for (const h of c.holds!) assert.ok(c.steps[h.from].notes.some((n) => n.midi === h.midi && n.hand === h.hand));
 });
+
+test('Schmitt n.º 1: digitación impresa', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const c = getCombo('schmitt-1')!;
+  assert.deepEqual(c.steps.slice(0, 16).map((s) => s.notes[0].finger), [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2]);
+  assert.deepEqual(c.steps.slice(0, 16).map((s) => s.notes[1].finger), [5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4]);
+});
