@@ -2478,7 +2478,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l3',
-        warmup: ['beyer-l6', 'beyer-l7'],
+        warmup: ['beyer-l6', 'beyer-l7', 'beyer-l8'],
         title: 'Movimiento paralelo',
         description: 'Las dos manos en la misma dirección, a una octava. Fíjate: los dedos no coinciden.',
         intro: [
@@ -2501,7 +2501,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l4',
-        warmup: ['beyer-l8', 'beyer-l9', 'beyer-l10'],
+        warmup: ['beyer-m1', 'beyer-m2'],
         title: 'Movimiento contrario',
         description: 'En espejo: las manos se alejan y se acercan, con los mismos dedos a la vez.',
         intro: [
@@ -2524,6 +2524,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l5',
+        warmup: ['beyer-l9', 'beyer-l10'],
         title: 'Acordes de Do y Sol7',
         description: 'Tres notas a la vez con la izquierda. Del Do al Sol7 solo se mueven dos dedos.',
         intro: [
@@ -2546,6 +2547,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l6',
+        warmup: ['beyer-m3', 'beyer-m4'],
         block: 'repertorio',
         title: 'Melodía y acompañamiento',
         description: 'La derecha canta la melodía y la izquierda pone los acordes. Prepara cada cambio de acorde.',

@@ -35,6 +35,34 @@ function beyer(n: number, hand: HandIx, repeat: number[], final: number, beats: 
   };
 }
 
+// Beyer, p. 9, «Ejercicios para las dos manos juntas», n.º 1–8: movimiento contrario (en espejo). La derecha con el
+// pulgar en Si4 y la izquierda con el pulgar en Fa4 (Si3–Fa4): así los semitonos caen en el mismo sitio en las dos
+// manos y el espejo es exacto. Los mismos dedos a la vez; digitación impresa (la de la posición). Leídos del escaneo
+// a 500 ppp, con las cabezas de nota detectadas sobre las líneas del pentagrama.
+const B = 11;
+const MIRROR_R = [B, C + 12, D + 12, E + 12, F + 12]; // Si4–Fa5, dedos 1–5
+const MIRROR_L = [F, E, D, C, B - 12]; // Fa4–Si3, dedos 1–5
+/** Un número en espejo: los dedos de cada paso (los mismos en las dos manos), lo repetido dos veces y el final. */
+function mirror(n: number, fingers: number[], final: number, beats: 3 | 4): Combo {
+  const step = (f: number, b: number): ComboStep => ({
+    notes: [
+      { midi: 60 + MIRROR_R[f - 1], finger: f, hand: 0 },
+      { midi: 60 + MIRROR_L[f - 1], finger: f, hand: 1 },
+    ],
+    beats: b,
+  });
+  return {
+    id: `beyer-m${n}`,
+    title: `Beyer n.º ${n} · en espejo`,
+    source: 'Beyer, Op. 101, ejercicios para las dos manos juntas (dominio público)',
+    hands: 'both',
+    stage: 1,
+    bpm: [60, 120],
+    hint: 'Los mismos dedos a la vez en las dos manos: una sube y la otra baja.',
+    steps: [...fingers, ...fingers].map((f) => step(f, 1)).concat(step(final, beats)),
+  };
+}
+
 /** Schmitt n.º 1: las dos manos a la octava (movimiento paralelo), Do–Sol–Do con la digitación impresa. */
 function schmitt1(): Combo {
   const bar = [C, D, E, F, G, F, E, D, C, D, E, F, G, F, E, D];
@@ -109,6 +137,15 @@ export const COMBOS: Combo[] = [
   { ...beyer(8, 1, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + C, finger: 5, hand: 1 }], beats: 4 })) },
   { ...beyer(9, 1, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + G, finger: 1, hand: 1 }], beats: 4 })) },
   beyer(10, 1, [G, F, E, D, C, D, E, F], G, 4),
+  // Manos juntas, en espejo (Beyer, ejercicios a dos manos 1–8).
+  mirror(1, [1, 2, 1, 2], 1, 4),
+  mirror(2, [1, 2, 3, 2], 1, 4),
+  mirror(3, [1, 2, 3, 4, 3, 2], 1, 3),
+  mirror(4, [1, 2, 3, 4, 5, 4, 3, 2], 1, 4),
+  mirror(5, [5, 4, 5, 4], 5, 4),
+  mirror(6, [5, 4, 3, 4], 5, 4),
+  mirror(7, [5, 4, 3, 2, 3, 4], 5, 3),
+  mirror(8, [5, 4, 3, 2, 1, 2, 3, 4], 5, 4),
   // Manos juntas, en paralelo.
   schmitt1(),
   // Independencia: una nota sostenida.

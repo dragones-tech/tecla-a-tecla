@@ -52,7 +52,7 @@ test('con metrónomo: emparejar, faltas y notas de más', () => {
 test('combos de Beyer: digitación de la posición y compases completos', async () => {
   const { COMBOS } = await import('./combos.ts');
   const { comboBeats } = await import('./technique.ts');
-  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 20);
+  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 28);
   for (const c of COMBOS.filter((c) => c.id.startsWith('beyer'))) {
     const beats = comboBeats(c);
     assert.ok(beats % 3 === 0 || beats % 4 === 0, c.id);
@@ -84,4 +84,13 @@ test('Schmitt n.º 1: digitación impresa', async () => {
   const c = getCombo('schmitt-1')!;
   assert.deepEqual(c.steps.slice(0, 16).map((s) => s.notes[0].finger), [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2]);
   assert.deepEqual(c.steps.slice(0, 16).map((s) => s.notes[1].finger), [5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4]);
+});
+
+test('Beyer en espejo: n.º 4 como en el escaneo', async () => {
+  const { getCombo } = await import('./combos.ts');
+  const c = getCombo('beyer-m4')!;
+  // Derecha Si4 Do5 Re5 Mi5 | Fa5 Mi5 Re5 Do5; izquierda Fa4 Mi4 Re4 Do4 | Si3 Do4 Re4 Mi4; final Si4/Fa4.
+  assert.deepEqual(c.steps.slice(0, 8).map((s) => s.notes[0].midi), [71, 72, 74, 76, 77, 76, 74, 72]);
+  assert.deepEqual(c.steps.slice(0, 8).map((s) => s.notes[1].midi), [65, 64, 62, 60, 59, 60, 62, 64]);
+  assert.deepEqual(c.steps.at(-1)!.notes.map((n) => n.midi), [71, 65]);
 });

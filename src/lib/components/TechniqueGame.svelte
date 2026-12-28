@@ -138,6 +138,8 @@
   }
   const upper = $derived.by(() => (combo.hands === 'left' ? staff(1) : staff(0)));
   const lower = $derived.by(() => (combo.hands === 'both' ? staff(1) : undefined));
+  /** Como en Beyer: si la izquierda no baja del Sol3, en clave de Sol (sin líneas adicionales). */
+  const lowerTreble = combo.steps.every((s) => s.notes.every((n) => n.hand === 0 || n.midi >= 55));
 
   const marks = $derived.by((): Record<number, Mark> => {
     const m: Record<number, Mark> = {};
@@ -334,7 +336,7 @@
   {#if mastered && check && phase !== 'done'}<p class="hint">Este ya lo tienes: una vez limpio con metrónomo y seguimos.</p>{/if}
 
   <div class="score-box">
-    <Score measures={upper} {lower} clef={Math.max(...all) < 60 ? 'bass' : 'treble'} {meter} maxWidth={900} maxVh={40} />
+    <Score measures={upper} {lower} lowClefs={lowerTreble ? lower?.map(() => 'treble' as const) : undefined} clef={Math.max(...all) < 60 ? 'bass' : 'treble'} {meter} maxWidth={900} maxVh={40} />
   </div>
 
   {#if phase === 'counting' || phase === 'playing'}
