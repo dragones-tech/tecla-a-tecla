@@ -14,6 +14,15 @@ test('XP', () => {
   assert.equal(xpFor(result(7)), 12);
 });
 
+test('XP: los aciertos con los números de conteo valen medio punto y quitan el «perfecta»', () => {
+  // 10 aciertos, 2 con números: 10 − 1 + 5, sin el +5 de perfecta.
+  assert.equal(xpFor({ ...result(10), assisted: 2 }), 14);
+  // Medio punto se redondea a favor de quitar: 3 con ayuda = −2.
+  assert.equal(xpFor({ ...result(7), assisted: 3 }), 10);
+  // Sin el campo (resultados antiguos), como siempre.
+  assert.equal(xpFor({ ...result(10), assisted: undefined }), 20);
+});
+
 test('racha: días seguidos suman, un hueco la reinicia', () => {
   let p = emptyProgress();
   p = applyResult(p, result(10), '2026-12-01');

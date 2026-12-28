@@ -5,7 +5,8 @@
   import type { KeyLesson } from '../course.ts';
   import type { KeyQuestion } from '../exercise.ts';
   import { input, type NoteEvent } from '../input.svelte.ts';
-  import { feedbackSound, audio, scheduleNote } from '../audio.ts';
+  import { feedbackSound, audio } from '../audio.ts';
+  import { demo } from '../demo.svelte.ts';
   import { settings } from '../settings.svelte.ts';
   import { noteName, pitchClass, vexKey } from '../notes.ts';
   import {
@@ -233,7 +234,7 @@
   function listen() {
     const { ctx } = audio();
     const t = ctx.currentTime + 0.05;
-    for (const k of answerKeys) scheduleNote(k, t, 1.2, 80);
+    for (const k of answerKeys) demo.tone(k, t, 1.2, 80);
   }
 
   onMount(() => {
@@ -247,6 +248,7 @@
     window.addEventListener('keydown', onKey);
     return () => {
       alive = false;
+      demo.stop();
       unsub();
       window.removeEventListener('keydown', onKey);
     };

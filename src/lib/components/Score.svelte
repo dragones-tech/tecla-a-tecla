@@ -143,6 +143,12 @@
     pedal?: boolean;
     /** Canción para piano y voz: la línea de la voz, con su letra, en un pentagrama encima. Mismos compases. */
     vocal?: ScoreNote[][];
+    /**
+     * Números de conteo, como en los métodos: cada pulso con su número (1 2 3 4) aunque no empiece nota, y «y» en
+     * la mitad del pulso donde empieza una. En 6/8 y 3/8 se cuentan las corcheas; en ¢, las blancas. Con dos manos,
+     * una sola fila entre los pentagramas. Con `clock`, el pulso que suena se resalta.
+     */
+    counts?: boolean;
   }
 
   let {
@@ -170,6 +176,7 @@
     lowClefs,
     pedal = false,
     vocal,
+    counts = false,
   }: Props = $props();
   let host: HTMLDivElement;
   /** Ancho de la página en modo hoja, en unidades del dibujo (lo que cabe en una línea sin apretar las notas). */
@@ -205,6 +212,9 @@
   });
 
   const INK = '#1f2a44';
+  const COUNT_INK = '#4a5878';
+  /** Números de conteo dibujados: su pulso en la pieza, lo que dura y su fondo (se enciende con el reloj). */
+  let countEls: { beat: number; len: number; bg: SVGRectElement }[] = [];
   const fontsReady = document.fonts.load('30px Bravura');
 
   // Glifos SMuFL de dinámica, como en las partituras impresas.
@@ -237,7 +247,7 @@
     // Espacio para la digitación encima y para el conteo o la dinámica debajo.
     const top = clef ? 25 + (expression ? 12 : 0) : 0;
     // En el pentagrama doble, la dinámica va entre los dos pentagramas.
-    const gap = 95 + (hasDynamics ? 25 : 0);
+    const gap = 95 + (hasDynamics ? 25 : 0) + (counts && low && clef !== null ? 22 : 0);
     // Entre sistemas del pentagrama doble basta con el aire de un pentagrama.
     // Digitación bajo el pentagrama inferior: más aire hasta el sistema siguiente.
     const lowFingers = grand && low!.some((m) => m.some((n) => n.below));
@@ -245,7 +255,11 @@
     const hasChords = measures.some((m) => m.some((n) => n.chord));
     // La voz, encima del piano: su pentagrama y la letra debajo.
     const vgap = vocal ? 140 : 0;
+    // Bajo un solo pentagrama, los números de conteo necesitan su franja.
+    const countsBelow = counts && !grand;
+    const textBelow = ms.some((m) => m.some((n) => n.below || n.lyric));
     const rowH =
+      (countsBelow ? 26 : 0) +
       vgap +
       (pedal ? 30 : 0) +
       (hasChords ? 30 : 0) +
@@ -510,6 +524,85 @@
       });
     }
 
+    /** Números de conteo de un compás, en la x de cada pulso (interpolada si no empieza ninguna nota ahí). */
+    const svgEl = host.querySelector('svg');
+    countEls = [];
+    function drawCounts(gi: number, vs: { stave: Stave; notes: StaveNote[]; src: ScoreNote[] }[], stave: Stave, staveLow: Stave | null) {
+      if (!svgEl) return;
+      const t = timeAt(gi);
+      const beats = beatsAt(gi);
+      // Unidad que se cuenta, en negras: corcheas en x/8, blancas en ¢ y x/2, negras en lo demás.
+      const unit = /\/8$/.test(t) ? 0.5 : t === 'C|' || /\/2$/.test(t) ? 2 : 1;
+      const r3 = (b: number) => Math.round(b * 1000) / 1000;
+      // Dónde empieza cada nota (de cualquier mano), en negras desde el principio del compás.
+      const onsets = new Map<number, number>();
+      for (const v of vs) {
+        let at = 0;
+        v.src.forEach((n, k) => {
+          if (!onsets.has(r3(at))) onsets.set(r3(at), v.notes[k].getAbsoluteX() + 6);
+          at += notesBeats([n]);
+        });
+      }
+      const pts = [...onsets.entries()].sort((a, b) => a[0] - b[0]);
+      const end = stave.getX() + stave.getWidth() - 8;
+      const xAt = (b: number): number => {
+        const exact = onsets.get(r3(b));
+        if (exact !== undefined) return exact;
+        let prev: [number, number] | null = null;
+        let next: [number, number] = [beats, end];
+        for (const p of pts) {
+          if (p[0] <= b) prev = p;
+          else {
+            next = p;
+            break;
+          }
+        }
+        if (!prev) return next[1];
+        // Tras la última nota del compás (una nota larga), los pulsos se reparten al paso medio del compás, no
+        // apretados contra la barra.
+        if (next[0] === beats) {
+          const first = pts[0];
+          const pace = prev[0] > first[0] ? (prev[1] - first[1]) / (prev[0] - first[0]) : (end - first[1]) / beats;
+          return Math.min(end - 4, prev[1] + (b - prev[0]) * Math.max(30, pace));
+        }
+        return prev[1] + ((b - prev[0]) / (next[0] - prev[0] || 1)) * (next[1] - prev[1]);
+      };
+      const y = staveLow
+        ? staveLow.getYForLine(0) - 24
+        : stave.getYForLine(4) + 34 + (textBelow ? 20 : 0) + (hasDynamics ? 25 : 0);
+      const labels: { b: number; text: string; main: boolean }[] = [];
+      for (let k = 0; k * unit < beats - 1e-6; k++) {
+        labels.push({ b: k * unit, text: String(k + 1), main: true });
+        // La «y»: solo con negras o blancas como pulso, y si ahí empieza una nota.
+        const half = k * unit + unit / 2;
+        if (unit >= 1 && onsets.has(r3(half))) labels.push({ b: half, text: 'y', main: false });
+      }
+      for (const l of labels) {
+        const x = xAt(l.b);
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bg.setAttribute('x', String(x - 11));
+        bg.setAttribute('y', String(y - 16));
+        bg.setAttribute('width', '22');
+        bg.setAttribute('height', '22');
+        bg.setAttribute('rx', '5');
+        bg.setAttribute('fill', HIGHLIGHT);
+        bg.setAttribute('visibility', 'hidden');
+        svgEl.appendChild(bg);
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        el.setAttribute('x', String(x));
+        el.setAttribute('y', String(y));
+        el.setAttribute('text-anchor', 'middle');
+        el.setAttribute('font-family', 'system-ui, sans-serif');
+        el.setAttribute('font-size', l.main ? '17' : '15');
+        el.setAttribute('font-weight', l.main ? '700' : '400');
+        // Con estilo en línea: el dibujo de VexFlow deja un trazo heredado que engorda el texto.
+        el.setAttribute('style', `fill: ${COUNT_INK}; stroke: none`);
+        el.textContent = l.text;
+        svgEl.appendChild(el);
+        countEls.push({ beat: measureBeat[gi] + l.b, len: l.main ? (labels.some((o) => o.b === l.b + unit / 2) ? unit / 2 : unit) : unit / 2, bg });
+      }
+    }
+
     rows.forEach((row, r) => {
       // Con varias líneas, todas se estiran al mismo ancho, como en una partitura impresa.
       const natural = rowWidths[r].reduce((a, b) => a + b, 0);
@@ -661,6 +754,7 @@
           beams.forEach((b) => b.setContext(ctx).draw());
         }
         tuplets.forEach((t) => t.setContext(ctx).draw());
+        if (counts && timeAt(gi) !== 'free') drawCounts(gi, voices.filter((v) => v.stave !== staveVoc), stave, staveLow);
         // La nota equivocada, en rojo, al lado de la que tocaba (con sus líneas adicionales si hacen falta).
         for (const v of voices)
           v.notes.forEach((sn, k) => {
@@ -984,7 +1078,9 @@
     const prev = lineNow;
     lineNow = { svg, scale, xAt, cursor };
 
-    const ticking = clock?.();
+    // En la cuenta previa (pulsos negativos), la partitura espera al principio.
+    const now = clock?.();
+    const ticking = now == null ? now : Math.max(0, now);
     const target = ticking ?? Math.min(...points.filter((p) => p.hl).map((p) => p.beat), Infinity);
     const beat = Number.isFinite(target) ? target : fallbackBeat;
     const tx = cursor - xAt(beat) * scale;
@@ -1005,7 +1101,8 @@
     if (!line) return;
     let id = 0;
     const tick = () => {
-      const b = clock?.();
+      const raw = clock?.();
+      const b = raw == null ? raw : Math.max(0, raw);
       if (b != null && lineNow?.svg.isConnected) lineNow.svg.style.transform = `translateX(${(lineNow.cursor - lineNow.xAt(b) * lineNow.scale).toFixed(1)}px)`;
       id = requestAnimationFrame(tick);
     };
@@ -1031,7 +1128,7 @@
     const hasDynamics = measures.some((m) => m.some((x) => x.dynamic || x.hairpinStart));
     const top = clef ? 25 + (expression ? 12 : 0) : 0;
     const vgap = vocal ? 140 : 0;
-    const gap = 95 + (hasDynamics ? 25 : 0);
+    const gap = 95 + (hasDynamics ? 25 : 0) + (counts && grand ? 22 : 0);
     const y = top + vgap;
     const mk = (yy: number, c: string) => {
       const st = new Stave(left, yy, w - left).addClef(c);
@@ -1072,8 +1169,31 @@
   $effect(() => {
     // draw es asíncrona: lo que lee después de su primer await no lo sigue el efecto. Se leen aquí todas las
     // entradas, para que cualquier cambio (también el compás que se sigue, `follow`) vuelva a dibujar.
-    void [box, follow, page, line, rowsShown, perLine, vocal, keys, times, numbers, continued, clef, clefs, lowClefs, keySig, time, meter, expression, pedal, firstMeasure];
+    void [box, follow, page, line, rowsShown, perLine, vocal, keys, times, numbers, continued, clef, clefs, lowClefs, keySig, time, meter, expression, pedal, firstMeasure, counts];
     void draw(measures, lower);
+  });
+
+  // Con reloj (metrónomo o ejemplo), el número del pulso que suena se enciende: es el «cuándo entrar».
+  $effect(() => {
+    if (!counts || !clock) return;
+    const read = clock;
+    let lit: SVGRectElement | null = null;
+    let raf = 0;
+    const tick = () => {
+      const b = read();
+      const now = b === null ? null : (countEls.find((c) => b >= c.beat - 0.02 && b < c.beat + c.len - 0.02) ?? null);
+      if ((now?.bg ?? null) !== lit) {
+        lit?.setAttribute('visibility', 'hidden');
+        lit = now?.bg ?? null;
+        lit?.setAttribute('visibility', 'visible');
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      lit?.setAttribute('visibility', 'hidden');
+    };
   });
 </script>
 

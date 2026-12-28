@@ -64,7 +64,8 @@ function checkResult(v: unknown): LessonResult {
     !Number.isInteger(v.total) ||
     !Number.isInteger(v.firstTryCorrect) ||
     !Array.isArray(v.answers) ||
-    (v.mistakes !== undefined && !Array.isArray(v.mistakes))
+    (v.mistakes !== undefined && !Array.isArray(v.mistakes)) ||
+    (v.assisted !== undefined && !Number.isInteger(v.assisted))
   )
     fail(400, 'Resultado de lección no válido.');
   return v as unknown as LessonResult;

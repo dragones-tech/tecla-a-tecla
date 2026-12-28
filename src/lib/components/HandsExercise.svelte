@@ -14,6 +14,9 @@
   import { isBlack, noteName, vexName, vexSpelled } from '../notes.ts';
   import { evaluateDynamics, keyFlats, measureAt, measureStarts, onsets, toEvents, type ChordEvent, type PieceNote } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
+  import CountsToggle from './CountsToggle.svelte';
+  import PulseToggle from './PulseToggle.svelte';
+  import { help } from '../help.svelte.ts';
   import ScoreViewToggle from './ScoreViewToggle.svelte';
   import FullscreenButton from './FullscreenButton.svelte';
   import { chordHand, chordText, MANY_KEYS, roleAccepts, roleCovered, roleLabel, transposeSymbol, type ChordRole } from '../song.ts';
@@ -206,9 +209,15 @@
   let sources = new Set<string>();
   let played: Played[] = [];
   let track: ClickTrack | null = null;
-  /** El pulso de la pieza que suena ahora: el metrónomo mientras tocas a tempo, o el ejemplo; si no, ninguno. */
+  /** Números de conteo: los de la lección (figura nueva) o los que pida el alumno (y entonces cuentan como ayuda). */
+  const showCounts = $derived(!(memory && !summary) && settings.counts);
+  $effect(() => {
+    if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
+  });
+
+  /** El pulso de la pieza que suena ahora (negativo en la cuenta previa): el metrónomo a tempo, o el ejemplo. */
   function scoreClock(): number | null {
-    if (tempo && track && (phase === 'counting' || phase === 'playing')) return Math.max(0, (performance.now() - track.startPerf) / track.beatMs);
+    if (tempo && track && (phase === 'counting' || phase === 'playing')) return (performance.now() - track.startPerf) / track.beatMs;
     return demo.beatNow();
   }
   let timer = 0;
@@ -658,6 +667,8 @@
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar (Espacio)</button>{/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={hasFingers} />{/if}
+    {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
+    {#if !(memory && !summary)}<CountsToggle />{/if}
     <ScoreViewToggle />
     <KeyboardToggle />
     <FullscreenButton />
@@ -690,6 +701,7 @@
       page={settings.scoreView === 'page'}
       line={settings.scoreView === 'line'}
       clock={scoreClock}
+      counts={showCounts}
       {follow}
       firstMeasure={piece.firstMeasure ?? 1}
       numbers={piece.numbers}
@@ -739,7 +751,7 @@
       {:else if ev < events.length && events[ev].midis.length > 1}
         <span class="ex-next">Toca a la vez: {events[ev].midis.length} notas{memory ? "" : ", las resaltadas"}.</span>
       {:else}
-        <span class="ex-next">{ev}/{events.length}</span>
+        <span class="ex-next">{ev === 0 ? 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.' : `${ev}/${events.length}`}</span>
       {/if}
       {#if ev > 0}<button class="link" onclick={restartFree}>Empezar de nuevo</button>{/if}
     {:else if summary}

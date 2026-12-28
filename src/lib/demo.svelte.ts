@@ -2,7 +2,7 @@
 // Suenan en el piano conectado por USB (si lo hay y está activado) o en los altavoces, y mientras suenan
 // se iluminan las teclas en pantalla y la nota en la partitura.
 import { SvelteSet } from 'svelte/reactivity';
-import { audio, scheduleClick, scheduleNote, stopScheduled } from './audio.ts';
+import { audio, ctxToPerf, scheduleClick, scheduleNote, stopScheduled } from './audio.ts';
 import { input } from './input.svelte.ts';
 import { settings } from './settings.svelte.ts';
 
@@ -61,6 +61,20 @@ class Demo {
     input.subscribe((e) => {
       if (e.type === 'on' && this.playing && !this.#keep) this.stop();
     });
+  }
+
+  /**
+   * Una nota suelta (ejercicios de oído, el acorde de la respuesta, el ritmo de ejemplo): en el piano si está
+   * conectado y activado, como los ejemplos; si no, en los altavoces. `at` en segundos del reloj de audio.
+   */
+  tone(midi: number, at: number, dur: number, velocity = 80) {
+    if (!this.onPiano) return void scheduleNote(midi, at, dur, velocity);
+    const on = ctxToPerf(at);
+    const off = on + dur * 1000;
+    input.sendMidi([0x90, midi, velocity], on);
+    input.sendMidi([0x80, midi, 0], off);
+    this.#sent.add(midi);
+    this.#echoes.push({ midi, on: true, time: on }, { midi, on: false, time: off });
   }
 
   /** Si los ejemplos sonarán en el piano (hay uno conectado y está activado en los ajustes). */

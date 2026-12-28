@@ -39,6 +39,8 @@ export interface LessonResult {
   answers: { masteryKey: string; correct: boolean; ms: number }[];
   /** Tipos de error diagnosticados durante la lección (diagnose.ts). */
   mistakes?: string[];
+  /** Aciertos al primer intento con los números de conteo encendidos: valen medio punto. */
+  assisted?: number;
 }
 
 const LEGACY_KEY = 'tecla-a-tecla:progress';
@@ -79,10 +81,14 @@ export function currentStreak(p: Progress, today: string = localDay()): number {
   return dayDiff(p.lastActive, today) <= 1 ? p.streak : 0;
 }
 
-/** XP de una lección: 1 por acierto al primer intento, +5 por terminarla, +5 si es perfecta. */
+/**
+ * XP de una lección: 1 por acierto al primer intento (medio si fue con los números de conteo), +5 por terminarla,
+ * +5 si es perfecta (sin ayudas).
+ */
 export function xpFor(result: LessonResult): number {
-  const perfect = result.firstTryCorrect === result.total;
-  return result.firstTryCorrect + 5 + (perfect ? 5 : 0);
+  const assisted = Math.min(result.assisted ?? 0, result.firstTryCorrect);
+  const perfect = result.firstTryCorrect === result.total && assisted === 0;
+  return result.firstTryCorrect - Math.ceil(assisted / 2) + 5 + (perfect ? 5 : 0);
 }
 
 /** Aplica el resultado de una lección y devuelve un progreso nuevo. */

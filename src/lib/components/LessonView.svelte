@@ -1,6 +1,7 @@
 <script lang="ts">
   import { HEADER_ACTIONS_ID } from '../portal.ts';
   import { onMount } from 'svelte';
+  import { help } from '../help.svelte.ts';
   import type { Lesson } from '../course.ts';
   import { buildQuestions, type Question } from '../exercise.ts';
   import type { LessonResult } from '../progress.ts';
@@ -49,6 +50,14 @@
   const mistakes: string[] = [];
   const mistake = (kind: string) => mistakes.push(kind);
   let firstTryCorrect = 0;
+  /** Aciertos al primer intento con los números de conteo encendidos. */
+  let assisted = 0;
+  /** Preguntas de la primera pasada ya terminadas (para «3/6»; los repasos se cuentan aparte). */
+  let passed = $state(0);
+  // La lección presenta una figura rítmica nueva: los números de conteo no cuestan.
+  // svelte-ignore state_referenced_locally
+  help.lessonCounts = !!lesson.intro?.some((s) => s.rhythm);
+  help.usedCounts = false;
   /** Resultado de la pregunta actual (undefined = aún sin responder). */
   let currentCorrect: boolean | undefined;
 
@@ -62,6 +71,7 @@
     if (!q.retry) {
       for (const key of q.masteryKeys) answers.push({ masteryKey: key, correct, ms });
       if (correct) firstTryCorrect++;
+      if (correct && help.usedCounts && !help.lessonCounts) assisted++;
     }
     // Lo fallado vuelve al final de la lección.
     if (!correct) queue.push({ ...q, uid: nextUid++, retry: true });
@@ -71,9 +81,11 @@
   function next() {
     if (!queue[0] || currentCorrect === undefined) return;
     if (currentCorrect) done++;
+    if (!queue[0].retry) passed++;
     currentCorrect = undefined;
+    help.usedCounts = false;
     queue.shift();
-    if (queue.length === 0) onfinish({ lessonId: lesson.id, total, firstTryCorrect, answers, mistakes });
+    if (queue.length === 0) onfinish({ lessonId: lesson.id, total, firstTryCorrect, answers, mistakes, assisted });
   }
 
   onMount(() => {
@@ -93,7 +105,8 @@
     <div class="bar" role="progressbar" aria-valuenow={done} aria-valuemax={total}>
       <div class="fill" style:width="{(done / total) * 100}%"></div>
     </div>
-    <span class="count">{done}/{total}</span>
+    <!-- El ejercicio que estás haciendo (no los terminados); al final, los repasos de lo fallado. -->
+    <span class="count">{current?.retry ? `Repaso ${queue.filter((x) => x.retry).length > 1 ? `(quedan ${queue.filter((x) => x.retry).length})` : '(último)'}` : `${Math.min(passed + 1, total)}/${total}`}</span>
     <!-- Aquí ponen sus botones los ejercicios (Empezar, Escuchar): ver portal.ts. -->
     <div class="actions" id={HEADER_ACTIONS_ID}></div>
     {#if lesson.intro && !showIntro}

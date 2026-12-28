@@ -17,6 +17,8 @@ export interface ClickTrackOptions {
   clickDuringExercise?: boolean;
   /** Notas a tocar como ejemplo: [pulso, midi, duración en pulsos]. */
   notes?: [number, number, number][];
+  /** Cómo suena cada nota de ejemplo (por defecto, en los altavoces): para mandarlas al piano. */
+  tone?: (midi: number, at: number, dur: number) => void;
   /** Se llama en cada pulso (cuenta incluida: índices negativos), cuando se oye. */
   onBeat?: (beat: number) => void;
 }
@@ -49,7 +51,7 @@ export function startClickTrack(o: ClickTrackOptions): ClickTrack {
     stops.push(scheduleClick(at, strong));
   }
   for (const [beat, midi, dur] of o.notes ?? []) {
-    scheduleNote(midi, exerciseStart + beat * beatSec, dur * beatSec * 0.9);
+    (o.tone ?? scheduleNote)(midi, exerciseStart + beat * beatSec, dur * beatSec * 0.9);
   }
   if (o.onBeat) {
     for (let i = 0; i < o.countIn + o.beats; i++) {
@@ -65,5 +67,31 @@ export function startClickTrack(o: ClickTrackOptions): ClickTrack {
       stops.forEach((s) => s());
       timers.forEach((t) => clearTimeout(t));
     },
+  };
+}
+
+/**
+ * Pulso continuo de apoyo (sin cuenta ni final): se programa poco a poco, unos 300 ms por delante.
+ * Devuelve la función que lo para.
+ */
+export function startPulse(bpm: number, beatsPerMeasure: number): () => void {
+  const { ctx } = audio();
+  const beatSec = 60 / bpm;
+  let next = ctx.currentTime + 0.1;
+  let i = 0;
+  const stops: (() => void)[] = [];
+  const fill = () => {
+    while (next < ctx.currentTime + 0.3) {
+      stops.push(scheduleClick(next, i % beatsPerMeasure === 0));
+      next += beatSec;
+      i++;
+    }
+    if (stops.length > 16) stops.splice(0, stops.length - 16);
+  };
+  fill();
+  const timer = window.setInterval(fill, 100);
+  return () => {
+    clearInterval(timer);
+    stops.forEach((s) => s());
   };
 }

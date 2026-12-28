@@ -48,6 +48,9 @@
   import { type Clef, noteName, vexName, vexSpelled } from '../notes.ts';
   import { evaluateDynamics, keyFlats, measureAt, onsets, type Dynamic } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
+  import CountsToggle from './CountsToggle.svelte';
+  import PulseToggle from './PulseToggle.svelte';
+  import { help } from '../help.svelte.ts';
   import ScoreViewToggle from './ScoreViewToggle.svelte';
   import FullscreenButton from './FullscreenButton.svelte';
   import Score, { type ScoreNote } from './Score.svelte';
@@ -216,9 +219,15 @@
   let times: number[] = [];
   let played: Played[] = [];
   let track: ClickTrack | null = null;
-  /** El pulso de la pieza que suena ahora: el metrónomo mientras tocas a tempo, o el ejemplo; si no, ninguno. */
+  /** Números de conteo: los de la lección (figura nueva) o los que pida el alumno (y entonces cuentan como ayuda). */
+  const showCounts = $derived(showMeter && !(memory && !summary) && settings.counts);
+  $effect(() => {
+    if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
+  });
+
+  /** El pulso de la pieza que suena ahora (negativo en la cuenta previa): el metrónomo a tempo, o el ejemplo. */
   function scoreClock(): number | null {
-    if (tempo && track && (phase === 'counting' || phase === 'playing')) return Math.max(0, (performance.now() - track.startPerf) / track.beatMs);
+    if (tempo && track && (phase === 'counting' || phase === 'playing')) return (performance.now() - track.startPerf) / track.beatMs;
     return demo.beatNow();
   }
   let timer = 0;
@@ -512,6 +521,8 @@
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}<button class="primary" onclick={start}>Empezar (Espacio)</button>{/if}
     {#if canListen}<DemoButtons onlisten={listen} fingers={fingerToggle} />{/if}
+    {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
+    {#if showMeter && !(memory && !summary)}<CountsToggle />{/if}
     {#if page}<ScoreViewToggle /><KeyboardToggle /><FullscreenButton />{/if}
     {#if summary && !(autoNext && summary.correct)}
       <button class="primary" onclick={onnext}>{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')} (Enter)</button>
@@ -540,6 +551,7 @@
       page={page && settings.scoreView === 'page'}
       line={page && settings.scoreView === 'line'}
       clock={scoreClock}
+      counts={showCounts}
       meter={showMeter ? meter : undefined}
       rowsShown={short ? 1 : measures.length > 8 ? 2 : undefined}
       follow={demoMeasure !== null ? demoMeasure : phase === 'result' && badMeasures.length ? badMeasures[0] : tempo ? (measureBeats ? measureAt(barStarts, Math.max(0, beat ?? 0)) : Math.max(0, Math.floor((beat ?? 0) / meter))) : (measureOf[Math.min(index, notes.length - 1)] ?? 0)}
@@ -587,7 +599,7 @@
           Tocaste {noteName(wrongKey)}. {slipHint ? slipHint(index) : `La nota resaltada es ${noteName(notes[index].midi!)}.`}
         </strong>
       {:else}
-        <span class="ex-next">{sounding.filter((i) => i < index).length}/{sounding.length}</span>
+        <span class="ex-next">{index === firstIndex ? 'Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una.' : `${sounding.filter((i) => i < index).length}/${sounding.length}`}</span>
       {/if}
       {#if index > firstIndex}<button class="link" onclick={restartFree}>Empezar de nuevo</button>{/if}
     {:else if summary}

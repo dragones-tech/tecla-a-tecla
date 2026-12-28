@@ -4,6 +4,7 @@
   import type { RhythmQuestion } from '../exercise.ts';
   import { input, type NoteEvent } from '../input.svelte.ts';
   import { feedbackSound, stopScheduled } from '../audio.ts';
+  import { demo } from '../demo.svelte.ts';
   import { startClickTrack, type ClickTrack } from '../metronome.ts';
   import { settings } from '../settings.svelte.ts';
   import {
@@ -95,6 +96,7 @@
           return [[starts[m][i], 72, len] as [number, number, number]];
         }),
       ),
+      tone: (m, at, dur) => demo.tone(m, at, dur),
       onBeat: (b) => (beat = b),
     });
     timer = window.setTimeout(() => {
@@ -166,6 +168,7 @@
       clearTimeout(timer);
       track?.stop();
       stopScheduled();
+      demo.stop();
     };
   });
 

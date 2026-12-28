@@ -3,7 +3,7 @@
   import type { EarLesson } from '../course.ts';
   import type { EarQuestion } from '../exercise.ts';
   import { input, type NoteEvent } from '../input.svelte.ts';
-  import { audio, feedbackSound, scheduleNote, stopScheduled } from '../audio.ts';
+  import { audio, feedbackSound, stopScheduled } from '../audio.ts';
   import { settings } from '../settings.svelte.ts';
   import { INTERVALS, triad, type ChordQuality } from '../theory.ts';
   import { noteName } from '../notes.ts';
@@ -86,19 +86,20 @@
 
   function play() {
     stopScheduled();
+    demo.stop();
     const { ctx } = audio();
     const t = ctx.currentTime + 0.05;
     if (q.mode === 'quality') {
       const notes = triad(q.root, q.quality!);
-      notes.forEach((n, i) => scheduleNote(n, t + i * 0.35, 0.5));
-      notes.forEach((n) => scheduleNote(n, t + 1.2, 1.4, 75));
+      notes.forEach((n, i) => demo.tone(n, t + i * 0.35, 0.5));
+      notes.forEach((n) => demo.tone(n, t + 1.2, 1.4, 75));
     } else if (q.mode === 'interval') {
-      scheduleNote(q.root, t, 0.7);
-      scheduleNote(q.root + q.interval!, t + 0.8, 0.9);
+      demo.tone(q.root, t, 0.7);
+      demo.tone(q.root + q.interval!, t + 0.8, 0.9);
     } else if (q.mode === 'function') {
       // Primero la tónica, para saber dónde estamos; luego el acorde que hay que reconocer.
-      for (const n of fnChord('I')) scheduleNote(n, t, 1.0, 70);
-      for (const n of fnChord(q.fn!)) scheduleNote(n, t + 1.5, 1.4, 80);
+      for (const n of fnChord('I')) demo.tone(n, t, 1.0, 70);
+      for (const n of fnChord(q.fn!)) demo.tone(n, t + 1.5, 1.4, 80);
     } else if (q.mode === 'rhythm') {
       // Un compás de clics de cuenta y el ritmo en una sola nota, con el clic de cada pulso.
       const meter = lesson.meter ?? 4;
@@ -113,16 +114,16 @@
       // Un acorde cada segundo; el último, más largo.
       q.chords!.forEach((c, i) => {
         const last = i === q.chords!.length - 1;
-        for (const n of c) scheduleNote(n, t + i * 1.1, last ? 1.8 : 1.0, 75);
+        for (const n of c) demo.tone(n, t + i * 1.1, last ? 1.8 : 1.0, 75);
       });
     } else if (q.mode === 'playback') {
       // Primero el acorde de la tonalidad, para situarse; después la melodía, a 80 por minuto.
       const k = parseKey(q.key!);
-      for (const n of midisOf(voiceAll([{ key: k, numeral: k.minor ? 'i' : 'I' }])[0])) scheduleNote(n, t, 1.2, 65);
-      q.melody!.forEach((n, i) => scheduleNote(n, t + 1.8 + i * 0.75, 0.7, 85));
+      for (const n of midisOf(voiceAll([{ key: k, numeral: k.minor ? 'i' : 'I' }])[0])) demo.tone(n, t, 1.2, 65);
+      q.melody!.forEach((n, i) => demo.tone(n, t + 1.8 + i * 0.75, 0.7, 85));
     } else {
-      scheduleNote(REFERENCE, t, 0.7);
-      scheduleNote(q.root, t + 0.9, 0.9);
+      demo.tone(REFERENCE, t, 0.7);
+      demo.tone(q.root, t + 0.9, 0.9);
     }
   }
 

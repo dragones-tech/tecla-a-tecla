@@ -1,0 +1,247 @@
+# Revisión de ejercicios: navegación, feedback y reintentos
+
+Documento de trabajo. Nada de esto está implementado todavía: primero lo discutimos.
+
+Estado del hardware: **sin pedal por ahora**. Solo hay teclas del piano y la pantalla táctil.
+
+---
+
+## 1. Empezar y avanzar (encontrado en la primera revisión)
+
+### Empezar
+
+| Ejercicio | Hoy | Problema |
+|---|---|---|
+| Ritmo | Tecla del piano, Espacio o botón | — |
+| Piezas, melodías y escalas con metrónomo | Solo Espacio o botón | Colocas la mano tocando la 1.ª nota y luego tienes que ir a la tableta |
+| Piezas, melodías y escalas a tu ritmo | Tocando la 1.ª nota | — |
+| Calibración | Solo botón | — |
+
+### Avanzar tras acertar
+
+| Ejercicio | Hoy |
+|---|---|
+| Notas, intervalos, acordes, armaduras, oído | Avanza solo (0,65–1 s) |
+| Términos, análisis | Botón «Continuar» |
+| Ritmo, pedal, piezas | Botón «Continuar». Tiene sentido: hay un resultado que leer. En el modo «arreglar compás» avanza solo. |
+| Explicación, resumen | Botón o Enter |
+
+### Tras fallar
+
+| Ejercicio | Hoy |
+|---|---|
+| Notas, intervalos, acordes | Reintentas en el piano. Para saltar hay un enlace pequeño «continúa» abajo, no en la cabecera. |
+| Oído | No se puede reintentar. En «eco», tocar la nota correcta pasa al siguiente: es un atajo oculto. |
+| Términos, análisis | Reintentas con los botones |
+
+### Detalles
+
+- Los botones dicen «(Espacio)» o «(Enter)», pero la Surface no tiene teclado.
+- En el resumen, mantener Enter pulsado puede saltarlo.
+- Si tocaste antes un botón (🎹, vista…), pulsar Espacio puede activarlo además de «Empezar».
+
+---
+
+## 2. Feedback en la partitura
+
+Hay cuatro tipos de señal. Cada ejercicio usa una mezcla distinta:
+
+- **Posición**: la nota que toca ahora, resaltada.
+- **Acierto**: la nota se pinta verde al tocarla.
+- **Nota fallada**: una cabeza roja fantasma en la altura que tocaste, para comparar con la escrita.
+- **Respuesta**: la nota correcta, marcada en el teclado o en la partitura.
+
+| Ejercicio | Posición | Verde al acertar | Fantasma roja | Muestra la respuesta |
+|---|---|---|---|---|
+| Notas (leer una nota) | — | Sí | **No**. La nota escrita sigue negra y solo el teclado marca la tecla roja. | Tras 3 fallos (ajuste «revelar») |
+| Intervalos / pasos (2 notas) | — | Sí (2.ª nota) | **No**. La 2.ª nota está oculta hasta acertar. | Tras 3 fallos |
+| Acordes, armaduras, intervalos | — | Sí | **No** | Tras 3 fallos |
+| Melodía / pieza a una mano, a tu ritmo | Sí | Sí. Naranja si hubo tropiezo. | **Sí** | **Tras el 1.er fallo** en el teclado |
+| Escalas | Sí | Sí | Sí | **Siempre**: la siguiente tecla está marcada en el teclado desde el principio |
+| Piezas a dos manos, a tu ritmo | Sí | Sí | **Sí** | **Tras el 1.er fallo** |
+| Cualquier pieza con metrónomo | No. La página sigue el compás, sin marcar la nota. | Al final: verde, naranja (a destiempo) o rojo | **No**. Una nota equivocada solo se pinta roja y no se ve qué tocaste. Las notas de más no aparecen. | — |
+| Ritmo | No | Al final, por golpe | — (solo cuenta el momento) | — |
+| Pedal | Sí | No | **No**. El error sale solo en texto. | Siempre (es demostración guiada) |
+| Explicación (mini pentagrama) | Sí | Sí | **No** | Tras el 1.er fallo |
+| De memoria | Partitura oculta hasta terminar | Al final | No | — |
+
+### Incoherencias
+
+1. **La fantasma roja solo existe en las piezas a tu ritmo.** En «Notas», donde más ayudaría a aprender a leer («tocaste Fa: mira dónde se escribe Fa»), no aparece.
+2. **Cuándo se revela la respuesta cambia según el ejercicio.** En las piezas se revela en el 1.er fallo, en los ejercicios de notas en el 3.º, y en las escalas siempre.
+3. **Con metrónomo no hay posición ni fantasma.** El resultado te dice «nota equivocada» pero no cuál tocaste.
+4. **Las notas de más**, tocadas sin que tocara ninguna, no se ven en ningún ejercicio.
+
+---
+
+## 3. Intentar de nuevo
+
+| Ejercicio | ¿Puedes reintentar enseguida? |
+|---|---|
+| Notas, intervalos, acordes, armaduras | Sí, sigues tocando |
+| Términos, análisis | Sí, sigues eligiendo |
+| Oído | **No** |
+| Ritmo | **No**: solo «Continuar» (y vuelve al final de la lección) |
+| Pedal | **No** |
+| Pieza / melodía / escala, a tu ritmo | A mitad: «Empezar de nuevo». **Al terminar: no**, solo «Continuar». |
+| Pieza con metrónomo | **No**, ni a mitad ni al final. Hay «Arreglar compases» si fallaste. |
+| Modo «arreglar compás» | Sí, «Otra vez» |
+| Calibración | Sí, «Repetir» |
+
+---
+
+## 4. Propuesta (en discusión)
+
+### A. Regla única de feedback en la partitura
+
+- **Posición:** siempre se resalta la nota que toca ahora. Con metrónomo, un marcador fino avanza con el pulso.
+- **Al acertar:** verde.
+- **Al fallar:** fantasma roja en la altura que tocaste, en todos los ejercicios con partitura, incluidos notas, intervalos, explicación y resultados con metrónomo. Las notas de más salen como fantasmas rojas en el resultado.
+- **La respuesta no se muestra antes de intentarlo.** Se revela igual en todos los ejercicios, tras N fallos. Hay que decidir N: ¿1, 2 o 3?
+- **Escalas:** la siguiente tecla marcada siempre es una excepción. ¿Se mantiene? Las escalas son un ejercicio de digitación, no de lectura.
+
+### B. «Intentar de nuevo» en todos
+
+Toda pantalla de resultado tiene dos acciones en la cabecera: **Intentar de nuevo** y **Continuar**.
+
+- Solo cuenta el primer intento para el progreso.
+- Lo fallado vuelve al final de la lección, como ahora.
+
+### C. Navegar desde el piano (sin pedal)
+
+Hay que decidir cómo se dice «empezar», «continuar» e «intentar de nuevo» con las teclas. Opciones:
+
+1. **Teclas de los extremos.**
+   - La tecla más aguda (Do8) es Continuar y la más grave (La0) es Intentar de nuevo.
+   - Ningún ejercicio llega ahí, así que no hay confusión posible.
+   - Cuando haya pedal, el pedal se añade como alias de Continuar.
+2. **Cualquier tecla en la pantalla de resultado**, con un margen de 1 s para no saltarla sin querer.
+   - Solo sirve para una acción (Continuar). Intentar de nuevo seguiría en la tableta.
+3. **Empezar siempre desde el piano.**
+   - Tocar la 1.ª nota arranca la cuenta del metrónomo.
+   - En los ejercicios sin preparación, la arranca cualquier tecla.
+   - Es compatible con 1 y 2.
+
+---
+
+## 5. Decisiones provisionales (se pueden cambiar)
+
+| Tema | Decisión |
+|---|---|
+| Cuándo revelar la respuesta | En todos igual. **1.er fallo**: nota roja donde tocaste y una pista en texto, sin la respuesta. **2.º fallo**: se marca la respuesta. El ajuste «revelar respuesta» del perfil sigue pudiendo apagarlo. |
+| Escalas | La siguiente tecla sigue marcada **solo a tu ritmo**: es un ejercicio de digitación. Con metrónomo, sin marca, como el resto. |
+| Navegar desde el piano | **Do8** (la tecla más aguda) = Continuar / Siguiente. **La0** (la más grave) = Intentar de nuevo. Cuando haya pedal, el pedal también vale como Continuar. Los botones de la tableta se quedan. |
+| Empezar | Siempre desde el piano. Tocar la 1.ª nota arranca la cuenta del metrónomo. Sin preparación, cualquier tecla. |
+| Reintentar | En toda pantalla de resultado: «Intentar de nuevo» y «Continuar». Cuenta solo el primer intento. |
+| Feedback en partitura | La regla única del punto 4.A: posición, verde, nota roja en la altura tocada (también en los resultados con metrónomo y para las notas de más). |
+| Atajos de teclado | Los botones dejan de decir «(Espacio)» o «(Enter)». Los atajos siguen funcionando si hay teclado. |
+
+---
+
+## 6. Números de conteo bajo las notas («1 y 2 y»)
+
+### Hoy
+
+- Solo salen en las **explicaciones** de las lecciones de ritmo: unas 15 figuras, escritas a mano en `course.ts`.
+- No salen en los ejercicios de ritmo ni en melodías, piezas o escalas. Por eso «en los primeros sí y luego no»: los primeros ejercicios de ritmo vienen justo después de una explicación con números.
+
+### Propuesta: botón «1 2 3» en la cabecera de todo ejercicio con partitura medida
+
+- Los números se calculan solos a partir del compás, así que valen para cualquier pieza, también las avanzadas:
+  - **Negra**: `1 2 3 4`.
+  - **Corcheas**: `1 y 2 y`.
+  - **Semicorcheas**: `1 i y a`. Las explicaciones actuales usan «y» para todas, así que hay que unificar.
+  - **Tresillo**: `tre-si-llo`.
+  - **Nota larga**: `1 (2 3)`.
+  - **Silencio**: `(3)`.
+  - **6/8**: `1 2 3 4 5 6`, dos pulsos.
+  - **¢**: dos pulsos.
+- **Dos manos**: una sola fila de números bajo el sistema, en cada momento en que empieza alguna nota de cualquiera de las dos manos. El pulso es común, como hablamos.
+- **Con metrónomo**: el número del pulso actual se ilumina a la vez que el clic. Es el «cuándo entrar».
+- **Puntos**: con los números encendidos, el acierto cuenta para pasar, pero da **menos XP** (la mitad, por ejemplo). Tampoco cuenta como «lección perfecta».
+- **Por defecto**: encendido en las primeras etapas, donde los métodos (Alfred, Faber) escriben los números, y apagado después. El botón queda siempre disponible y recuerda tu elección.
+- Encaja con la pedagogía: los métodos escriben el conteo al principio y lo van retirando. Aquí lo retiras tú.
+
+### A decidir
+
+- **Semicorcheas**: ¿`1 i y a` o `1 y y y`, como ahora?
+- **XP**: ¿la mitad, o una cantidad fija menos?
+- **Lectura a primera vista**: ¿permitimos los números? Propuesta: sí, con menos puntos.
+
+### Lo que dicen los métodos (revisado el 27/12/2026)
+
+Páginas de muestra revisadas:
+- Schaum, *Adult Method, Beginner Level* (págs. 6, 10 y 19).
+- Alfred's *Basic Piano Library, Lesson Book 4* (págs. 4, 20 y 38).
+
+1. **Al principio, el conteo va impreso.** Schaum, pág. 6: «The counting numbers are printed below the notes. At first, be sure to count aloud.» En la pág. 10: «Counting numbers are printed between the staffs.»
+2. **Se numera cada pulso, no cada nota.** Una redonda lleva «1 2 3 4» bajo el compás entero, y una blanca con puntillo seguida de negra lleva «1 2 3 4». No usan paréntesis como «1 (2 3 4)». En dos manos, una sola fila entre los pentagramas.
+3. **El conteo se retira.** Schaum, pág. 19: el ejemplo de la blanca con puntillo lleva números, pero la pieza siguiente ya no. Ahí se pide «As a preparatory, count and clap the rhythm for the entire piece».
+4. **Las figuras nuevas traen su sílaba cuando aparecen.** Alfred Nivel 4, pág. 4: los tresillos se cuentan «TRIP-A-LET» (o «ONE & THEN»), con ejercicios previos. Las piezas de ese nivel ya no llevan números.
+5. **Paul Harris** (*Improve Your Sight-Reading!*): antes de tocar, marcar el pulso y contar dos compases de entrada, uno en voz alta y otro en silencio.
+   - Fuente: resumen de un profesor, no el libro: https://broekmans.com/nl/amfile/file/download/file/299172/product/4435
+
+**Sin fuente todavía:**
+- Las sílabas de las semicorcheas en español: «1 i y a», «1 e y a» o «1 y y y».
+- Cómo imprime el conteo Faber Adult. No encontré una muestra legible.
+
+**Consecuencia para la propuesta del punto 6:**
+- Los números van **por pulso**: 1 2 3 4, alineados con el pulso aunque no haya nota. Las corcheas añaden «y» en la mitad solo donde empieza una nota.
+- **Por defecto**: encendidos al introducir cada figura nueva (como en los métodos) y apagados en las piezas.
+- El botón para encenderlos siempre, con menos puntos, es una ayuda opcional nuestra. Los métodos no lo tienen, pero tampoco lo contradicen: es el mismo «cuenta en voz alta».
+
+---
+
+## 7. «5/6» en el último ejercicio (investigado)
+
+- **No falta ningún ejercicio.** El contador de la cabecera cuenta los ejercicios **terminados**, no el que estás haciendo (`LessonView.svelte`: `done` sube al pasar al siguiente).
+- En el 6.º de 6 marca «5/6». Al acertarlo, la lección termina y salta al resumen sin llegar a mostrar «6/6».
+- **Con fallos**, el contador se queda quieto mientras repasas lo fallado al final, porque solo suma los acertados.
+- **Propuesta:**
+  - Mostrar «Ejercicio 6 de 6» (el actual).
+  - En el repaso, «Repaso 1 de 2» en lugar del contador.
+  - La barra se llena al acertar, antes del resumen.
+
+---
+
+## 8. Posiciones nuevas (Sol, Fa) sin metrónomo: se hace largo
+
+### Cómo está hoy el orden
+
+- Cada posición o tonalidad nueva se practica primero **a tu ritmo** (`bpm: null`): solo se evalúan las notas, no el tiempo.
+- Unas lecciones después vuelve el metrónomo. Por ejemplo, después de «Posición de Sol» y «Mano izquierda» viene «Melodías de cuatro compases» a 66 bpm.
+- Es el principio de los métodos: una sola dificultad nueva a la vez. Primero, dónde están las notas. Después, a tiempo.
+
+### Lo que le pasa al usuario
+
+- Sin pulso ni números, intenta llevar el ritmo de memoria y contar mientras busca las notas nuevas. Son dos dificultades a la vez, justo lo que el orden quería evitar.
+- **A tu ritmo, el tiempo no se evalúa**, y la app no lo dice claramente.
+
+### Propuestas
+
+1. **Decirlo en el ejercicio**: «A tu ritmo: solo cuentan las notas. Tómate el tiempo que necesites en cada una.»
+2. **Números de conteo** (punto 6): con el botón puedes encenderlos también aquí.
+3. **Metrónomo de apoyo opcional** en los ejercicios a tu ritmo: suena el pulso pero no se evalúa.
+   - Encaja con Paul Harris (marcar el pulso).
+   - Ojo: no debe convertir el ejercicio en «con metrónomo».
+4. Antes de tocar, **«Escuchar»** la melodía (ya existe en piezas): así el ritmo se oye antes de leerlo, como el «count and clap» de Schaum.
+
+---
+
+## 9. Implementado (27/12/2026)
+
+- **«Solo cuentan las notas»**: en piezas, melodías y escalas a tu ritmo, al empezar: «Solo cuentan las notas, no el tiempo: tómate el que necesites en cada una».
+- **Pulso de apoyo**: botón «Pulso» en la cabecera de los ejercicios a tu ritmo. Es un clic continuo a 60 bpm, con acento en el primer pulso, y no se evalúa.
+- **Números de conteo**: botón «1 2 3» en la cabecera de piezas, melodías y lectura a primera vista. No aparece en escalas (no tienen compás escrito) ni de memoria.
+  - Numeran cada pulso, con «y» solo donde empieza una nota a mitad de pulso. En x/8 se cuentan corcheas; en ¢ y x/2, blancas.
+  - Con dos manos, una sola fila entre los pentagramas.
+  - Con metrónomo, el número del pulso que suena se resalta (no durante la cuenta previa).
+  - Se recuerda en el perfil.
+  - **XP**: cada acierto al primer intento con los números vale medio punto, redondeando en contra (`progress.ts`, `assisted`). La lección ya no cuenta como «perfecta». En las lecciones que presentan una figura nueva (con ritmo en la explicación), los números no cuestan.
+- **Ejercicios de ritmo («Toca este ritmo»)**: conservan su conteo de siempre bajo cada figura, sin botón. Es el ejercicio de «contar y palmear» de los métodos, que lleva el conteo impreso.
+- **Contador de la cabecera**: muestra el ejercicio en curso («6/6»). En los repasos dice «Repaso (quedan N)» o «Repaso (último)».
+- **«Mano izquierda» (Melodías)**: la explicación ahora cuenta que es la misma posición de Do una octava más abajo (Do3), y cómo se lee en clave de Fa. Antes daba por hecha la unidad «Clave de Fa», que no es requisito de «Melodías».
+
+### Pendiente
+- Secciones 1–5: empezar desde el piano, teclas Do8 y La0, «Intentar de nuevo» en todos, nota roja en todos y revelar tras 2 fallos.
+- Explicaciones de ritmo con números por pulso, sin paréntesis (está pendiente de confirmar).

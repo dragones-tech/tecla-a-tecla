@@ -30,9 +30,11 @@ export interface Prefs {
   hideKeyboard: boolean;
   /** La partitura de las piezas: una línea que avanza o una hoja de varios sistemas. */
   scoreLayout: 'line' | 'page';
+  /** Números de conteo («1 y 2 y») bajo la partitura: ayuda opcional, con menos XP. */
+  counts: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page' };
+export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page', counts: false };
 
 function loadDevice(): Device {
   const defaults: Device = { latencyMs: 0, calibrated: false, pianoOut: true };
@@ -113,6 +115,14 @@ class Settings {
   }
   set scoreView(v: 'line' | 'page') {
     this.#p.scoreLayout = v;
+    this.#save();
+  }
+
+  get counts() {
+    return this.#p.counts;
+  }
+  set counts(v: boolean) {
+    this.#p.counts = v;
     this.#save();
   }
 

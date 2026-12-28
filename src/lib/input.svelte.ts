@@ -110,14 +110,28 @@ class InputBus {
     for (const out of this.#access.outputs.values()) {
       if (out.state === 'connected' && out.name && names.includes(out.name)) this.#output = out;
     }
-    // Si los nombres no coinciden del todo, la que empiece igual que la entrada («CASIO USB-MIDI …»).
+    // Si los nombres no coinciden del todo: Windows los llama «MIDIIN2 (CASIO USB-MIDI)» y «MIDIOUT2 (CASIO USB-MIDI)»,
+    // y otros sistemas añaden el puerto. Se compara el nombre del aparato, sin eso.
+    const system = (n: string) => /through|microsoft|wavetable|synth/i.test(n);
+    const core = (n: string) =>
+      n
+        .replace(/\bMIDI(IN|OUT)\d*\b/gi, '')
+        .replace(/[()[\]]/g, ' ')
+        .replace(/\b(port|puerto)\s*\d+\b/gi, '')
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)[0] ?? '';
     if (!this.#output) {
-      const first = (n: string) => n.split(/\s+/)[0].toLowerCase();
       for (const out of this.#access.outputs.values()) {
         const name = out.name ?? '';
-        if (out.state !== 'connected' || /through|microsoft/i.test(name)) continue;
-        if (names.some((n) => first(n) === first(name))) this.#output = out;
+        if (out.state !== 'connected' || system(name)) continue;
+        if (names.some((n) => core(n) && core(n) === core(name))) this.#output = out;
       }
+    }
+    // Último recurso: si hay piano conectado y una sola salida que no es del sistema, es la suya.
+    if (!this.#output && names.length) {
+      const outs = [...this.#access.outputs.values()].filter((o) => o.state === 'connected' && !system(o.name ?? ''));
+      if (outs.length === 1) this.#output = outs[0];
     }
     this.outputName = this.#output?.name ?? null;
   }

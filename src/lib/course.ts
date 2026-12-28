@@ -1263,12 +1263,30 @@ export const COURSE: Unit[] = [
       {
         id: 'm-l5',
         title: 'Mano izquierda',
-        description: 'Clave de Fa, Do3–Sol3, meñique en Do. Mejor después de la unidad Clave de Fa.',
+        description: 'Clave de Fa, Do3–Sol3, meñique en Do: la posición de Do, una octava más abajo.',
         intro: [
+          {
+            title: 'Otro Do para la izquierda',
+            text: [
+              'La derecha toca en la posición de Do desde el Do central (Do4). La izquierda usa la misma posición, pero una octava más abajo: desde Do3, el Do anterior al central. Así cada mano tiene su sitio y no se estorban.',
+              'Toca Do3 con el meñique de la izquierda y luego Do4 con el pulgar de la derecha: es el mismo nombre, una octava aparte.',
+            ],
+            notes: [{ midis: [48] }, { midis: [60] }],
+            play: true,
+          },
+          {
+            title: 'La izquierda lee en clave de Fa',
+            text: [
+              'Sus dos puntos rodean la 4.ª línea (contando desde abajo): esa línea es Fa. Dos lugares más abajo, en el 2.º espacio, está Do3.',
+              'La unidad «Clave de Fa» practica esta lectura a fondo.',
+            ],
+            clef: 'bass',
+            notes: [{ midis: [48], label: 'Do3' }, { midis: [53], label: 'Fa3' }],
+          },
           {
             title: 'Melodías con la izquierda',
             text: [
-              'Clave de Fa, posición de Do grave: meñique en Do3 (2.º espacio), pulgar en Sol3.',
+              'Meñique en Do3 (2.º espacio) y un dedo en cada tecla: Do, Re, Mi, Fa, Sol. El pulgar queda en Sol3. Cada lugar que sube en el pentagrama es la tecla siguiente.',
               'Toca las cinco notas.',
             ],
             clef: 'bass',
