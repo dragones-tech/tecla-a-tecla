@@ -269,6 +269,17 @@ Páginas de muestra revisadas:
   - Un botón tocado con el dedo suelta el foco, así que Espacio no lo vuelve a pulsar.
 - **Explicaciones de ritmo**: números por pulso, sin paréntesis, como en los métodos. El pulso que suena se resalta al escuchar. Los patrones con tresillos o semicorcheas conservan sus sílabas por figura («tre-si-llo»), porque para las semicorcheas no hay fuente en español.
 
+### «Escuchar» al inicio (27/12/2026, según el método)
+
+| Ejercicio | Antes de tocar | Por qué |
+|---|---|---|
+| Piezas, explicaciones, ritmo | Sí (ya estaba) | El profesor lo demuestra (Faber y Alfred traen grabaciones). |
+| Escalas y arpegios | **Sí (nuevo)** | Técnica, no lectura: el profesor las demuestra. |
+| Melodías («Lee y toca») | No; sí al terminar | Son práctica de lectura: si las oyes antes, tocas de oído. |
+| Primera vista, memoria | No; sí al terminar | Oírlas antes anula lo que miden (Paul Harris). |
+| Oído | — | El sonido es la pregunta. |
+| Pedal | No | La demostración aún no envía el pedal al piano: sonaría sin él y enseñaría mal. |
+
 ### Pendiente
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

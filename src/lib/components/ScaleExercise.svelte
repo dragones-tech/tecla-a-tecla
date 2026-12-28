@@ -59,6 +59,7 @@
   })();
 </script>
 
+<!-- Escalas y arpegios: se pueden escuchar antes, como cuando el profesor los demuestra (no son lectura). -->
 {#if single}
   <SequenceExercise
     title="{name}, {hand === 'right' ? 'mano derecha' : 'mano izquierda'}"
@@ -73,6 +74,7 @@
     {bpm}
     showTarget={true}
     requireEvenness={true}
+    demoFirst={true}
     slipHint={(i) => `La siguiente es ${vexName(single.notes[i].vex)} (dedo ${single.fingers[i]}).`}
     range={single.range}
     {onanswer}
@@ -85,6 +87,7 @@
     {retry}
     {bpm}
     maxErrors={0}
+    demoFirst={true}
     {onanswer}
     {onnext}
   />
