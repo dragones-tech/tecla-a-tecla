@@ -10,7 +10,7 @@
   import { toHeader } from '../portal.ts';
   import { startClickTrack, type ClickTrack } from '../metronome.ts';
   import { settings } from '../settings.svelte.ts';
-  import { evaluateTiming, timingTip, windows, type Played } from '../rhythm.ts';
+  import { evaluateTiming, instantHit, timingTip, windows, type Played } from '../rhythm.ts';
   import { isBlack, noteName, vexName, vexSpelled } from '../notes.ts';
   import { evaluateDynamics, keyFlats, measureAt, measureStarts, onsets, toEvents, type ChordEvent, type PieceNote } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
@@ -21,7 +21,8 @@
   import FullscreenButton from './FullscreenButton.svelte';
   import { chordHand, chordText, MANY_KEYS, roleAccepts, roleCovered, roleLabel, transposeSymbol, type ChordRole } from '../song.ts';
   import { barNumber, type Piece } from '../pieces.ts';
-  import Score, { type ScoreNote } from './Score.svelte';
+  import Score, { type ScoreNote, type Timing } from './Score.svelte';
+  import InstantToggle from './InstantToggle.svelte';
   import Keyboard, { type Mark } from './Keyboard.svelte';
 
   interface Props {
@@ -40,6 +41,8 @@
     onfix?: (measure: number) => void;
     /** Ofrecer «Escuchar» antes de tocar (piezas; no de memoria). */
     demoFirst?: boolean;
+    /** Se puede ver al instante si cada nota entra a tiempo (no en primera vista: ahí no se mira atrás). */
+    instantAllowed?: boolean;
     onanswer: (correct: boolean) => void;
     onnext: () => void;
   }
@@ -57,6 +60,7 @@
     retryLabel,
     onfix,
     demoFirst = false,
+    instantAllowed = true,
     onanswer,
     onnext,
   }: Props = $props();
@@ -217,6 +221,49 @@
     if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
   });
 
+  /** Al instante (con metrónomo): cuándo entró cada nota, mientras se toca. Se borra un compás después. */
+  const showInstant = $derived(tempo && instantAllowed && !memory && settings.instant);
+  let instant = $state(new Map<string, { dx: number; tone: Timing['tone']; key: string; beat: number }>());
+  let instantTaken = new Set<number>();
+  let instantExpected: { time: number; midi: number; accepts?: (m: number) => boolean; hand: number; index: number; beat: number }[] = [];
+  $effect(() => {
+    if (showInstant && (phase === 'counting' || phase === 'playing')) help.usedInstant = true;
+  });
+  function prepareInstant(t: ClickTrack) {
+    instant = new Map();
+    instantTaken = new Set();
+    instantExpected = [];
+    for (const e of events) {
+      const time = t.startPerf + e.beat * t.beatMs;
+      for (const midi of exactOf(e)) {
+        const r = e.refs.find((r) => hands[r.hand][r.index].midis.includes(midi));
+        if (r) instantExpected.push({ time, midi, hand: r.hand, index: r.index, beat: e.beat });
+      }
+      const sym = symbolOf(e);
+      if (sym === null) continue;
+      // Acorde de cifrado: vale cualquier posición; una nota esperada por cada tecla del acorde escrito.
+      const r = e.refs.find((r) => r.hand === 1)!;
+      const role = roleOf(e);
+      for (const midi of hands[1][r.index].midis)
+        instantExpected.push({ time, midi, accepts: (m) => roleAccepts(sym, role, m), hand: 1, index: r.index, beat: e.beat });
+    }
+  }
+  function instantNote(p: Played) {
+    if (!showInstant || !track) return;
+    const h = instantHit(instantExpected, instantTaken, p, track.beatMs);
+    if (!h) return;
+    instantTaken.add(h.k);
+    const x = instantExpected[h.k];
+    const n = hands[x.hand][x.index];
+    const key = vexSpelled(n.ottava ? p.midi - 12 : p.midi, keyFlats(piece.key ?? 'C'));
+    const id = `${x.hand}:${x.index}`;
+    const prev = instant.get(id);
+    // En un acorde, la peor de sus teclas.
+    const rank = { ok: 0, off: 1, bad: 2 };
+    if (prev && rank[prev.tone] >= rank[h.tone]) return;
+    instant = new Map(instant).set(id, { dx: h.delta / track.beatMs, tone: h.tone, key, beat: x.beat });
+  }
+
   /** El pulso de la pieza que suena ahora (negativo en la cuenta previa): el metrónomo a tempo, o el ejemplo. */
   function scoreClock(): number | null {
     if (tempo && track && (phase === 'counting' || phase === 'playing')) return (performance.now() - track.startPerf) / track.beatMs;
@@ -269,6 +316,12 @@
           // La nota de ahora, tuya o del ejemplo, lleva el mismo fondo fosforito.
           highlight: demo.tags.has(`${hand}:${n.tied ? k + j - 1 : k + j}`) || (!n.tied && current.has(k + j)),
           ghost: ghost && ghost.hand === hand && ghost.index === k + j ? ghost.key : resultGhosts.get(`${hand}:${k + j}`),
+          timing: (() => {
+            const t = instant.get(`${hand}:${k + j}`);
+            // Visible hasta un compás después de su momento.
+            if (!t || beat === null || t.beat <= beat - meter) return undefined;
+            return { key: t.key, dx: t.dx, tone: t.tone };
+          })(),
           color: n.tied ? COLORS[states[hand][k + j - 1]] : COLORS[states[hand][k + j]],
           chord: hand === 0 ? chordAtNote.get(k + j)?.symbol : undefined,
           chordColor: hand === 0 ? chordColor(k + j) : undefined,
@@ -476,6 +529,7 @@
         if (b >= 0) phase = 'playing';
       },
     });
+    prepareInstant(track);
     timer = window.setTimeout(finishTempo, track.endPerf - performance.now() + windows(track.beatMs).match);
     // La voz canta a tempo con el metrónomo, aunque toques.
     if (singing) demo.play(voice, bpm, { startAt: track.startPerf, keep: true });
@@ -546,6 +600,7 @@
       if (near && Math.abs(near.time - p.time) < t.beatMs) put(near.refs[0], p.midi);
     }
     resultGhosts = ghosts;
+    instant = new Map();
     const wrong = r.hits.filter((h) => h.status === 'wrong').length;
     const missed = r.hits.filter((h) => h.status === 'miss').length;
     const onTime = r.hits.filter((h) => h.status === 'perfect' || h.status === 'good').length;
@@ -645,7 +700,9 @@
     sources.add(e.source);
     if (!tempo && phase === 'playing') freeNote(e.midi, e.velocity);
     else if (tempo && (phase === 'counting' || phase === 'playing')) {
-      played.push({ time: e.time - settings.latencyMs, midi: e.midi, velocity: e.velocity });
+      const p = { time: e.time - settings.latencyMs, midi: e.midi, velocity: e.velocity };
+      played.push(p);
+      instantNote(p);
     }
   }
 
@@ -695,6 +752,7 @@
     {#if canListen}<DemoButtons onlisten={listen} fingers={hasFingers} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if !(memory && !summary)}<CountsToggle />{/if}
+    {#if tempo && instantAllowed && !memory && !summary}<InstantToggle />{/if}
     <ScoreViewToggle />
     <KeyboardToggle />
     <FullscreenButton />

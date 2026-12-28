@@ -206,6 +206,7 @@
     {retryLabel}
     {onfix}
     demoFirst={!memory && !sightReading}
+    instantAllowed={!sightReading}
     {onanswer}
     {onnext}
   />
@@ -245,6 +246,7 @@
   {retryLabel}
   {onfix}
   demoFirst={!memory && !sightReading}
+    instantAllowed={!sightReading}
   fingerToggle={/Mutopia/.test(piece.source) && seq.some((n) => n.above)}
   {onanswer}
   {onnext}

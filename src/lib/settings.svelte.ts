@@ -32,9 +32,11 @@ export interface Prefs {
   scoreLayout: 'line' | 'page';
   /** Números de conteo («1 y 2 y») bajo la partitura: ayuda opcional, con menos XP. */
   counts: boolean;
+  /** Con metrónomo, ver al instante si cada nota entró antes, a tiempo o tarde (el acierto da la mitad de XP). */
+  instant: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page', counts: false };
+export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page', counts: false, instant: false };
 
 function loadDevice(): Device {
   const defaults: Device = { latencyMs: 0, calibrated: false, pianoOut: true };
@@ -123,6 +125,13 @@ class Settings {
   }
   set counts(v: boolean) {
     this.#p.counts = v;
+    this.#save();
+  }
+  get instant() {
+    return this.#p.instant;
+  }
+  set instant(v: boolean) {
+    this.#p.instant = v;
     this.#save();
   }
 

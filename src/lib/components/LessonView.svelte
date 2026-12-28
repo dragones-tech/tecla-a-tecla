@@ -58,6 +58,7 @@
   // svelte-ignore state_referenced_locally
   help.lessonCounts = !!lesson.intro?.some((s) => s.rhythm);
   help.usedCounts = false;
+  help.usedInstant = false;
   /** Resultado de la pregunta actual (undefined = aún sin responder). */
   const current = $derived(queue[0]);
   let currentCorrect: boolean | undefined = $state();
@@ -84,7 +85,7 @@
     if (!q.retry) {
       for (const key of q.masteryKeys) answers.push({ masteryKey: key, correct, ms });
       if (correct) firstTryCorrect++;
-      if (correct && help.usedCounts && !help.lessonCounts) assisted++;
+      if (correct && ((help.usedCounts && !help.lessonCounts) || help.usedInstant)) assisted++;
     }
     // Lo fallado vuelve al final de la lección.
     if (!correct) queue.push({ ...q, uid: nextUid++, retry: true });
@@ -98,6 +99,7 @@
     currentCorrect = undefined;
     attempt = 0;
     help.usedCounts = false;
+    help.usedInstant = false;
     queue.shift();
     if (queue.length === 0) onfinish({ lessonId: lesson.id, total, firstTryCorrect, answers, mistakes, assisted });
   }

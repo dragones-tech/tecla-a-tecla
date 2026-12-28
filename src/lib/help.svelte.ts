@@ -9,4 +9,6 @@ export const help = $state({
   lessonCounts: false,
   /** El alumno encendió los números en la pregunta actual (el acierto da la mitad de XP). */
   usedCounts: false,
+  /** Encendió «al instante» (ver si cada nota entró a tiempo) en la pregunta actual: la mitad de XP. */
+  usedInstant: false,
 });

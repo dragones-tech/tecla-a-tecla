@@ -206,3 +206,39 @@ export function evenness(times: number[]): number {
   const sd = Math.sqrt(iois.reduce((a, b) => a + (b - mean) ** 2, 0) / iois.length);
   return Math.max(0, 1 - sd / mean);
 }
+
+export type InstantTone = 'ok' | 'off' | 'bad';
+
+const fits = (x: { midi: number; accepts?: (midi: number) => boolean }, midi: number) => (x.accepts ? x.accepts(midi) : x.midi === midi);
+
+/**
+ * Al instante (mientras se toca con metrónomo): a qué nota esperada corresponde la tecla recién pulsada. La más
+ * cercana en el tiempo que no se haya emparejado aún, prefiriendo la de la misma altura (acordes); fuera del margen,
+ * ninguna. `tone`: a tiempo, un poco fuera, o nota equivocada.
+ */
+export function instantHit(
+  /** `accepts`: si la nota vale con más de una altura (acorde de cifrado, cualquier posición). */
+  expected: { time: number; midi: number; accepts?: (midi: number) => boolean }[],
+  taken: Set<number>,
+  p: Played,
+  beatMs: number,
+): { k: number; delta: number; tone: InstantTone } | null {
+  const w = windows(beatMs);
+  let best = -1;
+  let bestScore = Infinity;
+  expected.forEach((x, k) => {
+    if (taken.has(k)) return;
+    const d = Math.abs(p.time - x.time);
+    if (d > w.match) return;
+    // La misma altura gana a una distinta dentro del margen.
+    const score = d + (fits(x, p.midi) ? 0 : w.match);
+    if (score < bestScore) {
+      bestScore = score;
+      best = k;
+    }
+  });
+  if (best < 0) return null;
+  const delta = p.time - expected[best].time;
+  const tone: InstantTone = !fits(expected[best], p.midi) ? 'bad' : Math.abs(delta) <= w.good ? 'ok' : 'off';
+  return { k: best, delta, tone };
+}

@@ -280,6 +280,18 @@ Páginas de muestra revisadas:
 | Oído | — | El sonido es la pregunta. |
 | Pedal | No | La demostración aún no envía el pedal al piano: sonaría sin él y enseñaría mal. |
 
+### «Al instante» (28/12/2026)
+
+- **Qué hace:** con metrónomo, cada tecla deja en la partitura una cabeza translúcida sobre su nota.
+  - Se desplaza a la izquierda si entraste antes y a la derecha si entraste tarde (medio pulso = 26 px).
+  - Es verde si fue a tiempo, ámbar si fue un poco fuera y roja si la nota era otra.
+  - Se borra un compás después.
+- **Por qué es opcional:** según la hipótesis de la guía (Schmidt), la ayuda continua mejora la ejecución del momento pero empeora lo que se retiene. Hay que usarla para aprender y luego retirarla.
+- **Cómo se usa:** botón «Al instante» en la cabecera, apagado por defecto, en «Toca este ritmo», melodías, escalas y piezas con metrónomo.
+  - No aparece en primera vista (no se mira atrás) ni en memoria.
+  - El acierto da la mitad de XP, igual que «1 2 3».
+- **Cómo empareja cada tecla:** con la nota esperada más cercana en el tiempo dentro del margen, prefiriendo la de la misma altura. En las canciones con cifrado vale cualquier posición del acorde.
+
 ### Pendiente
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

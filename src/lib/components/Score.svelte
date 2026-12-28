@@ -47,12 +47,22 @@
      * línea o espacio, a la izquierda de la nota que tocaba. Así ves si te fuiste arriba o abajo, y cuánto.
      */
     ghost?: string;
+    /**
+     * Al instante, con metrónomo: cuándo tocaste esta nota. Una cabeza translúcida a la izquierda si entraste antes,
+     * a la derecha si tarde (`dx`, en pulsos); verde a tiempo, ámbar un poco fuera, roja si la nota era otra (`key`).
+     */
+    timing?: Timing;
+  }
+  export interface Timing {
+    key: string;
+    dx: number;
+    tone: 'ok' | 'off' | 'bad';
   }
 </script>
 
 <script lang="ts">
   import { HIGHLIGHT } from '../colors.ts';
-  import { drawGhost } from '../ghost.ts';
+  import { drawGhost, TIMING_COLOR } from '../ghost.ts';
   import {
     Renderer,
     Stave,
@@ -763,6 +773,12 @@
           v.notes.forEach((sn, k) => {
             const g = v.src[k].ghost;
             if (g) drawGhost(ctx, host.querySelector('svg'), v.stave, v.clef, g, sn.getAbsoluteX() - 22);
+            const t = v.src[k].timing;
+            if (t) {
+              // Medio pulso de diferencia = 26 px: se ve el «antes» o «después» sin tapar la nota vecina.
+              const off = Math.max(-26, Math.min(26, t.dx * 52));
+              drawGhost(ctx, host.querySelector('svg'), v.stave, v.clef, t.key, sn.getAbsoluteX() + 6 + off, TIMING_COLOR[t.tone]);
+            }
           });
       });
     });

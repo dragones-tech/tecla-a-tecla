@@ -11,6 +11,7 @@
     countLabel,
     attackBeats,
     evaluateTiming,
+    instantHit,
     parsePattern,
     positions,
     timingTip,
@@ -19,7 +20,9 @@
     type Played,
     type TimingResult,
   } from '../rhythm.ts';
-  import Score, { type ScoreNote } from './Score.svelte';
+  import Score, { type ScoreNote, type Timing } from './Score.svelte';
+  import InstantToggle from './InstantToggle.svelte';
+  import { help } from '../help.svelte.ts';
 
   interface Props {
     question: RhythmQuestion;
@@ -33,13 +36,22 @@
   const pulse = q.pulse ?? 1;
 
   // La pregunta no cambia mientras existe el componente (se recrea con cada pregunta).
-  const { figures, starts, totalBeats, expectedBeats } = (() => {
+  const { figures, starts, totalBeats, expectedBeats, expectedIds } = (() => {
     const figures = q.measures.map(parsePattern);
     /** Pulso (desde el inicio) de cada figura, compás a compás. */
     const starts = figures.map((fs, m) => positions(fs).map((p) => p + m * q.meter));
     const expectedBeats = figures.flatMap((fs, m) => attackBeats(fs, m * q.meter));
-    return { figures, starts, totalBeats: q.meter * q.measures.length, expectedBeats };
+    // La figura («compás:índice») de cada nota esperada, en el mismo orden.
+    const expectedIds = figures.flatMap((fs, m) => fs.flatMap((f, i) => (f.rest || f.tied ? [] : [`${m}:${i}`])));
+    return { figures, starts, totalBeats: q.meter * q.measures.length, expectedBeats, expectedIds };
   })();
+
+  /** Al instante: cuándo entró cada nota, mientras se toca (cualquier tecla vale). Se borra un compás después. */
+  let instant = $state(new Map<string, { dx: number; tone: Timing['tone']; beat: number }>());
+  let instantTaken = new Set<number>();
+  $effect(() => {
+    if (settings.instant && (phase === 'counting' || phase === 'playing')) help.usedInstant = true;
+  });
 
   let phase: 'ready' | 'listening' | 'counting' | 'playing' | 'result' = $state('ready');
   let beat: number | null = $state(null);
@@ -73,6 +85,11 @@
           // La continuación de una ligadura no se toca: su cuenta va entre paréntesis.
           below: f.tied ? `(${label})` : label,
           color: hit ? COLORS[hit.status] : undefined,
+          timing: (() => {
+            const t = instant.get(`${m}:${i}`);
+            if (!t || beat === null || t.beat <= beat - q.meter) return undefined;
+            return { key: 'b/4', dx: t.dx, tone: t.tone };
+          })(),
         };
       }),
     );
@@ -109,6 +126,8 @@
     if (phase !== 'ready') return;
     phase = 'counting';
     played = [];
+    instant = new Map();
+    instantTaken = new Set();
     track = startClickTrack({
       bpm: q.bpm,
       beatsPerMeasure: q.meter,
@@ -140,12 +159,23 @@
     if (settings.sounds) feedbackSound(correct);
     phase = 'result';
     beat = null;
+    instant = new Map();
   }
 
   function onNote(e: NoteEvent) {
     if (e.type !== 'on') return;
     if (phase === 'counting' || phase === 'playing') {
-      played.push({ time: e.time - settings.latencyMs, midi: e.midi });
+      const p = { time: e.time - settings.latencyMs, midi: e.midi };
+      played.push(p);
+      if (settings.instant && track) {
+        const t = track;
+        const exp = expectedBeats.map((b) => ({ time: t.startPerf + b * t.beatMs, midi: 0, accepts: () => true }));
+        const h = instantHit(exp, instantTaken, p, t.beatMs);
+        if (h) {
+          instantTaken.add(h.k);
+          instant = new Map(instant).set(expectedIds[h.k], { dx: h.delta / t.beatMs, tone: h.tone, beat: expectedBeats[h.k] });
+        }
+      }
     } else if (phase === 'ready' && e.source === 'midi') {
       // Desde el piano, cualquier tecla empieza.
       start();
@@ -185,6 +215,7 @@
   <div class="header-actions" use:toHeader>
     {#if phase === 'ready'}
       <button class="secondary" onclick={listen}>▶ Escuchar</button>
+      <InstantToggle />
       <button class="primary" onclick={start}>Empezar</button>
     {:else if phase === 'result'}
       <button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">Continuar</button>

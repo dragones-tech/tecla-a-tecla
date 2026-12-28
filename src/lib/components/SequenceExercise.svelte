@@ -44,7 +44,7 @@
   import { toHeader } from '../portal.ts';
   import { startClickTrack, type ClickTrack } from '../metronome.ts';
   import { settings } from '../settings.svelte.ts';
-  import { evaluateTiming, evenness, timingTip, windows, type Played, type TimingResult } from '../rhythm.ts';
+  import { evaluateTiming, evenness, instantHit, timingTip, windows, type Played, type TimingResult } from '../rhythm.ts';
   import { type Clef, noteName, vexName, vexSpelled } from '../notes.ts';
   import { evaluateDynamics, keyFlats, measureAt, onsets, type Dynamic } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
@@ -53,7 +53,8 @@
   import { help } from '../help.svelte.ts';
   import ScoreViewToggle from './ScoreViewToggle.svelte';
   import FullscreenButton from './FullscreenButton.svelte';
-  import Score, { type ScoreNote } from './Score.svelte';
+  import Score, { type ScoreNote, type Timing } from './Score.svelte';
+  import InstantToggle from './InstantToggle.svelte';
   import Keyboard, { type Mark } from './Keyboard.svelte';
 
   interface Props {
@@ -110,6 +111,8 @@
     range: [number, number];
     /** Ofrecer «Escuchar» antes de tocar (piezas; no en lectura a primera vista ni de memoria). */
     demoFirst?: boolean;
+    /** Se puede ver al instante si cada nota entra a tiempo (no en primera vista: ahí no se mira atrás). */
+    instantAllowed?: boolean;
     /** La digitación (above) es de la edición y se puede ocultar (piezas). En las escalas se ve siempre. */
     fingerToggle?: boolean;
     onanswer: (correct: boolean) => void;
@@ -152,6 +155,7 @@
     onnext,
     memory = false,
     demoFirst = false,
+    instantAllowed = true,
   }: Props = $props();
   // svelte-ignore state_referenced_locally
   const beatsOfMeasure = (m: number) => measureBeats?.[m] ?? meter;
@@ -227,6 +231,24 @@
     if (showCounts && !help.lessonCounts && !summary) help.usedCounts = true;
   });
 
+  /** Al instante (con metrónomo): cuándo entró cada nota, mientras se toca. Se borra un compás después. */
+  const showInstant = $derived(tempo && instantAllowed && !memory && settings.instant);
+  let instant = $state(new Map<number, { dx: number; tone: Timing['tone']; key: string | null }>());
+  let instantTaken = new Set<number>();
+  let instantExpected: { time: number; midi: number }[] = [];
+  $effect(() => {
+    if (showInstant && (phase === 'counting' || phase === 'playing')) help.usedInstant = true;
+  });
+  function instantNote(p: Played) {
+    if (!showInstant || !track) return;
+    const h = instantHit(instantExpected, instantTaken, p, track.beatMs);
+    if (!h) return;
+    instantTaken.add(h.k);
+    const i = sounding[h.k];
+    const key = h.tone === 'bad' ? vexSpelled(notes[i].ottava ? p.midi - 12 : p.midi, keyFlats(keySig ?? 'C')) : null;
+    instant = new Map(instant).set(i, { dx: h.delta / track.beatMs, tone: h.tone, key });
+  }
+
   /** El pulso de la pieza que suena ahora (negativo en la cuenta previa): el metrónomo a tempo, o el ejemplo. */
   function scoreClock(): number | null {
     if (tempo && track && (phase === 'counting' || phase === 'playing')) return (performance.now() - track.startPerf) / track.beatMs;
@@ -273,6 +295,12 @@
         // La nota de ahora, tuya o del ejemplo, lleva el mismo fondo fosforito.
         highlight: demo.tags.has(`0:${n.tied ? i - 1 : i}`) || (i === index && phase === 'playing' && !tempo),
         color: n.tied ? COLORS[states[i - 1]] : COLORS[states[i]],
+        timing: (() => {
+          const t = instant.get(i);
+          // Visible hasta un compás después de su momento.
+          if (!t || beat === null || starts[i] <= beat - beatsOfMeasure(measureOf[i] ?? 0)) return undefined;
+          return { key: t.key ?? n.vex, dx: t.dx, tone: t.tone };
+        })(),
         // La nota equivocada, en rojo junto a la que tocaba.
         ghost:
           i === index && phase === 'playing' && !tempo && wrongKey !== null
@@ -384,6 +412,8 @@
     demo.stop();
     phase = 'counting';
     played = [];
+    instant = new Map();
+    instantTaken = new Set();
     track = startClickTrack({
       bpm,
       beatsPerMeasure: meter,
@@ -395,6 +425,9 @@
         if (b >= 0) phase = 'playing';
       },
     });
+    const t0 = track.startPerf;
+    const bms = track.beatMs;
+    instantExpected = sounding.map((i) => ({ time: t0 + starts[i] * bms, midi: notes[i].midi! }));
     timer = window.setTimeout(finishTempo, track.endPerf - performance.now() + windows(track.beatMs).match);
   }
 
@@ -431,6 +464,7 @@
       if (best >= 0 && Math.abs(expected[best] - p.time) < t.beatMs) put(sounding[best], p.midi);
     }
     resultGhosts = ghosts;
+    instant = new Map();
     const wrong = r.hits.filter((h) => h.status === 'wrong').length;
     const missed = r.hits.filter((h) => h.status === 'miss').length;
     const correct = wrong === 0 && missed === 0 && r.score >= 0.8 && r.extras.length <= 1;
@@ -499,7 +533,9 @@
     sources.add(e.source);
     if (!tempo && phase === 'playing') freeNote(e.midi, e.time, e.velocity);
     else if (tempo && (phase === 'counting' || phase === 'playing')) {
-      played.push({ time: e.time - settings.latencyMs, midi: e.midi, velocity: e.velocity });
+      const p = { time: e.time - settings.latencyMs, midi: e.midi, velocity: e.velocity };
+      played.push(p);
+      instantNote(p);
     }
   }
 
@@ -547,6 +583,7 @@
     {#if canListen}<DemoButtons onlisten={listen} fingers={fingerToggle} />{/if}
     {#if !tempo && !summary}<PulseToggle bpm={60} {meter} />{/if}
     {#if showMeter && !(memory && !summary)}<CountsToggle />{/if}
+    {#if tempo && instantAllowed && !memory && !summary}<InstantToggle />{/if}
     {#if page}<ScoreViewToggle /><KeyboardToggle /><FullscreenButton />{/if}
     {#if summary && !(autoNext && summary.correct)}
       <button class="primary" onclick={onnext} title="También con la tecla más aguda del piano (Do8) o Enter">{summary.correct ? 'Continuar' : (retryLabel ?? 'Continuar')}</button>
