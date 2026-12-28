@@ -190,12 +190,19 @@ export interface KeyQuestion extends QuestionBase {
   harmonic?: boolean;
 }
 
+/** Técnica: un combo de dedos al empezar la lección (ver course.ts, warmup). */
+export interface TechniqueQuestion extends QuestionBase {
+  type: 'technique';
+  combo: string;
+}
+
 export interface PedalQuestion extends QuestionBase {
   type: 'pedal';
   piece: string;
 }
 
 export type Question =
+  | TechniqueQuestion
   | PedalQuestion
   | KeyQuestion
   | NoteQuestion
@@ -655,6 +662,11 @@ function keyQuestions(lesson: KeyLesson, mastery: Record<string, number>, rng: R
 }
 
 export function buildQuestions(lesson: Lesson, mastery: Record<string, number>, rng: Rng = Math.random): Question[] {
+  const warmup: Question[] = (lesson.warmup ?? []).map((combo) => ({ type: 'technique', combo, masteryKeys: [`combo:${combo}`] }));
+  return [...warmup, ...lessonQuestions(lesson, mastery, rng)];
+}
+
+function lessonQuestions(lesson: Lesson, mastery: Record<string, number>, rng: Rng): Question[] {
   switch (lesson.type) {
     case 'keys':
       return keyQuestions(lesson, mastery, rng);

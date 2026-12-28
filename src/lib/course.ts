@@ -47,6 +47,11 @@ interface LessonBase {
   block?: Block;
   /** Número de preguntas o ejercicios. */
   length: number;
+  /**
+   * Técnica al empezar (combos de dedos, ver combos.ts), como los métodos: Faber con su libro de técnica paralelo,
+   * Alfred con el ejercicio antes de la pieza. Los que ya se dominan (también desde el gimnasio) se comprueban rápido.
+   */
+  warmup?: string[];
 }
 
 /** Lectura y ubicación de notas. */

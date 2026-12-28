@@ -321,6 +321,7 @@
     {/if}
   </p>
   {#if combo.hint}<p class="hint">{combo.hint}</p>{/if}
+  {#if mastered && check && phase !== 'done'}<p class="hint">Este ya lo tienes: una vez limpio con metrónomo y seguimos.</p>{/if}
 
   <div class="score-box">
     <Score measures={upper} {lower} clef={combo.hands === 'left' ? 'bass' : 'treble'} {meter} maxWidth={900} maxVh={40} />

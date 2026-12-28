@@ -18,6 +18,8 @@
   import PedalExercise from './PedalExercise.svelte';
   import KeyExercise from './KeyExercise.svelte';
   import LessonIntro from './LessonIntro.svelte';
+  import TechniqueGame from './TechniqueGame.svelte';
+  import { getCombo } from '../combos.ts';
 
   interface Props {
     lesson: Lesson;
@@ -182,6 +184,14 @@
         <SightExercise question={current} retry={current.retry} onanswer={answer} onnext={next} />
       {:else if current.type === 'analysis'}
         <AnalysisExercise question={current} retry={current.retry} onanswer={answer} onnext={next} />
+      {:else if current.type === 'technique'}
+        <TechniqueGame
+          combo={getCombo(current.combo)!}
+          check
+          mastered={(mastery[`combo:${current.combo}`] ?? 0) >= 0.8}
+          onanswer={answer}
+          onnext={next}
+        />
       {:else if current.type === 'pedal'}
         <PedalExercise question={current} retry={current.retry} onanswer={answer} onnext={next} />
       {/if}
