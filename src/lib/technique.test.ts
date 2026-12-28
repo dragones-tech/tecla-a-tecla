@@ -48,3 +48,24 @@ test('con metrónomo: emparejar, faltas y notas de más', () => {
   assert.equal(m2.missing, 2);
   assert.equal(m2.extra, 1);
 });
+
+test('combos de Beyer: digitación de la posición y compases completos', async () => {
+  const { COMBOS } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  assert.equal(COMBOS.length, 20);
+  for (const c of COMBOS) {
+    const beats = comboBeats(c);
+    assert.ok(beats % 3 === 0 || beats % 4 === 0, c.id);
+    for (const s of c.steps) for (const n of s.notes) assert.ok(n.finger >= 1 && n.finger <= 5, c.id);
+  }
+  const r6 = COMBOS.find((c) => c.id === 'beyer-r6')!;
+  assert.deepEqual(r6.steps.slice(0, 4).map((s) => s.notes[0].finger), [4, 3, 2, 1]);
+  const l9 = COMBOS.find((c) => c.id === 'beyer-l9')!;
+  assert.deepEqual(l9.steps.slice(0, 5).map((s) => s.notes[0].finger), [5, 4, 3, 2, 1]);
+});
+
+test('el calentamiento de las lecciones existe en el catálogo', async () => {
+  const { COURSE } = await import('./course.ts');
+  const { getCombo } = await import('./combos.ts');
+  for (const u of COURSE) for (const l of u.lessons) for (const id of l.warmup ?? []) assert.ok(getCombo(id), `${l.id}: ${id}`);
+});

@@ -15,7 +15,7 @@ test('lecciones de notas: preguntas válidas, sin repetir seguidas, cubriendo to
   for (const lesson of noteLessons) {
     for (let s = 1; s < 20; s++) {
       const qs = buildQuestions(lesson, {}, seeded(s)) as NoteQuestion[];
-      assert.equal(qs.length, lesson.length, lesson.id);
+      assert.equal(qs.length, lesson.length + (lesson.warmup?.length ?? 0), lesson.id);
       for (const q of qs) assert.ok(lesson.pool.includes(q.target), lesson.id);
       if (lesson.pool.length > 1) {
         for (let i = 1; i < qs.length; i++) assert.notEqual(qs[i].target, qs[i - 1].target, lesson.id);
@@ -31,7 +31,7 @@ test('lecciones de notas: preguntas válidas, sin repetir seguidas, cubriendo to
 test('todas las lecciones generan el número de preguntas indicado', () => {
   for (const lesson of ALL_LESSONS) {
     const qs = buildQuestions(lesson, {}, seeded(3));
-    assert.equal(qs.length, lesson.length, lesson.id);
+    assert.equal(qs.length, lesson.length + (lesson.warmup?.length ?? 0), lesson.id);
     for (const q of qs) assert.ok(q.masteryKeys.length > 0, lesson.id);
   }
 });

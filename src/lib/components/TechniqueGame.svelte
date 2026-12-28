@@ -306,7 +306,7 @@
   <div class="header-actions" use:toHeader>
     {#if phase !== 'done'}<button class="secondary" onclick={() => (demo.playing ? demo.stop() : listen())}>{demo.playing ? '■ Parar' : '▶ Escuchar'}</button>{/if}
     {#if phase === 'learn'}<button class="secondary" onclick={() => (phase = 'ready')} title="También con la tecla más aguda del piano (Do8) o Enter">Al metrónomo</button>{/if}
-    {#if phase === 'ready' && !check}<button class="primary" onclick={startRep}>Empezar</button>{/if}
+    {#if phase === 'ready'}<button class="primary" onclick={startRep}>Empezar</button>{/if}
     {#if phase !== 'learn' && phase !== 'done' && !check}<button class="primary" onclick={finish} title="También con Do8 o Enter">Terminar</button>{/if}
     {#if phase === 'done' && onnext}<button class="primary" onclick={onnext}>Continuar</button>{/if}
   </div>
@@ -324,7 +324,7 @@
   {#if mastered && check && phase !== 'done'}<p class="hint">Este ya lo tienes: una vez limpio con metrónomo y seguimos.</p>{/if}
 
   <div class="score-box">
-    <Score measures={upper} {lower} clef={combo.hands === 'left' ? 'bass' : 'treble'} {meter} maxWidth={900} maxVh={40} />
+    <Score measures={upper} {lower} clef={Math.max(...all) < 60 ? 'bass' : 'treble'} {meter} maxWidth={900} maxVh={40} />
   </div>
 
   {#if phase === 'counting' || phase === 'playing'}
@@ -341,8 +341,8 @@
       <strong>Esa no: mira la tecla marcada y el número de dedo.</strong>
     {:else if phase === 'learn'}
       <span class="ex-next">Bien seguidas: {learnClean}/{LEARN_REPS}</span>
-    {:else if phase === 'ready' && !last}
-      <span class="ex-next">Toca la primera nota del combo y empieza un compás de cuenta.</span>
+    {:else if phase === 'ready' && (!last || check)}
+      <span class="ex-next">Con metrónomo: toca la primera nota (o «Empezar») y suena un compás de cuenta.</span>
     {:else if phase === 'counting'}
       <span class="big">Prepárate…</span>
     {/if}
@@ -385,6 +385,8 @@
     color: var(--ink, #1f2a44);
   }
   .force {
+    align-self: center;
+    justify-content: center;
     display: flex;
     gap: 0.4rem;
     align-items: flex-end;

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Gimnasio: practicar cuando quieras, fuera del curso y sin presión. Lectura rápida, canciones por imitación y
   // las piezas que ya superaste.
-  import { COURSE } from '../course.ts';
+  import { COURSE, type Lesson } from '../course.ts';
   import { getPiece } from '../pieces.ts';
   import { FINGER_DRILLS, GYM_SONGS, READING_DRILLS, type GymSong, type ReadingDrill } from '../gym.ts';
   import type { Progress } from '../progress.ts';
@@ -21,11 +21,16 @@
 
   let { progress, ondrill, onsong, onpiece, oncombo, onexit }: Props = $props();
 
-  /** Etapa del curso en que vas: el primer combo de esa etapa (o anterior) aún no dominado es el recomendado. */
-  const stageNow = $derived(currentStage(access(progress, false)));
-  const recommended = $derived(
-    COMBOS.filter((c) => c.stage <= stageNow).find((c) => (progress.mastery[`combo:${c.id}`] ?? 0) < 0.8)?.id ?? null,
-  );
+  /**
+   * Un combo «ya llegó» en el curso si está abierta alguna lección que lo usa de calentamiento (o, si ninguna lo usa,
+   * si su etapa ya llegó). Recomendado: el primero que ya llegó y aún no se domina.
+   */
+  const acc = $derived(access(progress, settings.testMode));
+  const stageNow = $derived(currentStage(acc));
+  const lessonsOf = new Map<string, Lesson[]>();
+  for (const u of COURSE) for (const l of u.lessons) for (const id of l.warmup ?? []) lessonsOf.set(id, [...(lessonsOf.get(id) ?? []), l]);
+  const reached = (c: Combo) => (lessonsOf.has(c.id) ? lessonsOf.get(c.id)!.some((l) => acc.open(l)) : c.stage <= stageNow);
+  const recommended = $derived(COMBOS.find((c) => reached(c) && (progress.mastery[`combo:${c.id}`] ?? 0) < 0.8)?.id ?? null);
 
   /** Piezas de lecciones ya superadas (en modo prueba, todas), sin repetir. */
   const known = $derived.by(() => {
@@ -71,7 +76,7 @@
     <div class="cards">
       {#each COMBOS as c (c.id)}
         <button class="card" class:rec={c.id === recommended} onclick={() => oncombo(c)}>
-          {#if c.id === recommended}<span class="tag">Recomendado ahora</span>{:else if c.stage > stageNow}<span class="tag soft">Aún no llega en el curso: juega igual</span>{/if}
+          {#if c.id === recommended}<span class="tag">Recomendado ahora</span>{:else if !reached(c)}<span class="tag soft">Aún no llega en el curso: juega igual</span>{/if}
           <strong>{c.title}</strong>
           <small>{c.hands === 'both' ? 'Las dos manos' : c.hands === 'right' ? 'Mano derecha' : 'Mano izquierda'}</small>
           {#if settings.gymBest[`combo:${c.id}`]}<span class="best">Récord: {settings.gymBest[`combo:${c.id}`]} bpm</span>{/if}

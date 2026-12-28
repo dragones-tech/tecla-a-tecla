@@ -1,7 +1,59 @@
 // Combos de dedos (técnica), transcritos de ejercicios de dominio público con su digitación impresa.
 // Cada uno indica su fuente; no se inventan patrones ni digitaciones.
-import type { Combo } from './technique.ts';
+//
+// Beyer, Vorschule im Klavierspiel Op. 101 (1850), «Ejercicios para los dedos», p. 8 de la edición Universal
+// Edition n.º 167 (rev. J. P. Gotthard), https://archive.org/details/beyervorschule. Beyer murió en 1863: la obra es
+// de dominio público. Cada número es un compás con repetición y un compás final; aquí la repetición se toca dos
+// veces, como está escrita. Posición fija de cinco dedos, un dedo por tecla (la digitación impresa coincide), en las
+// octavas escritas: derecha Do5–Sol5, izquierda Do4–Sol4 (en clave de Sol, como en el libro).
+// Beyer: «Cada dedo se levanta en el momento justo en que el siguiente toca la tecla. El movimiento, parejo, firme y
+// al principio lento. Cada número se repite hasta que el profesor está satisfecho».
+import type { Combo, ComboStep, HandIx } from './technique.ts';
 
-export const COMBOS: Combo[] = [];
+const BEYER = 'Beyer, Op. 101, ejercicios para los dedos (dominio público)';
+const C = 0, D = 2, E = 4, F = 5, G = 7;
+/** Dedo de cada tecla en la posición de Do: derecha, pulgar en Do; izquierda, pulgar en Sol. */
+const fingerFor = (hand: HandIx, pc: number) => (hand === 0 ? [C, D, E, F, G].indexOf(pc) + 1 : 5 - [C, D, E, F, G].indexOf(pc));
+
+/** Un número de Beyer: lo que va entre las barras de repetición (dos veces) y la nota final. */
+function beyer(n: number, hand: HandIx, repeat: number[], final: number, beats: 3 | 4): Combo {
+  const base = hand === 0 ? 72 : 60;
+  const step = (pc: number, b: number): ComboStep => ({ notes: [{ midi: base + pc, finger: fingerFor(hand, pc), hand }], beats: b });
+  return {
+    id: `beyer-${hand === 0 ? 'r' : 'l'}${n}`,
+    title: `Beyer n.º ${n} · ${hand === 0 ? 'derecha' : 'izquierda'}`,
+    source: BEYER,
+    hands: hand === 0 ? 'right' : 'left',
+    stage: 1,
+    bpm: [60, 132],
+    steps: [...repeat, ...repeat].map((pc) => step(pc, 1)).concat(step(final, beats)),
+  };
+}
+
+export const COMBOS: Combo[] = [
+  // Mano derecha (Nos. 1–10).
+  beyer(1, 0, [C, D, C, D], C, 4),
+  beyer(2, 0, [C, D, E], C, 3),
+  beyer(3, 0, [E, D, C], E, 3),
+  beyer(4, 0, [C, D, E, D], C, 4),
+  beyer(5, 0, [C, D, E, F], C, 4),
+  beyer(6, 0, [F, E, D, C], F, 4),
+  beyer(7, 0, [C, D, E, F, E, D], C, 3),
+  // 8 y 9: la nota larga está dentro de la repetición.
+  { ...beyer(8, 0, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 72 + pc, finger: fingerFor(0, pc), hand: 0 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 72 + G, finger: 5, hand: 0 }], beats: 4 })) },
+  { ...beyer(9, 0, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 72 + pc, finger: fingerFor(0, pc), hand: 0 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 72 + C, finger: 1, hand: 0 }], beats: 4 })) },
+  beyer(10, 0, [C, D, E, F, G, F, E, D], C, 4),
+  // Mano izquierda (Nos. 1–10).
+  beyer(1, 1, [G, F, G, F], G, 4),
+  beyer(2, 1, [G, F, E], G, 3),
+  beyer(3, 1, [E, F, G], E, 3),
+  beyer(4, 1, [G, F, E, F], G, 4),
+  beyer(5, 1, [G, F, E, D], G, 4),
+  beyer(6, 1, [D, E, F, G], D, 4),
+  beyer(7, 1, [G, F, E, D, E, F], G, 3),
+  { ...beyer(8, 1, [], C, 4), steps: [0, 1].flatMap(() => [G, F, E, D].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + C, finger: 5, hand: 1 }], beats: 4 })) },
+  { ...beyer(9, 1, [], C, 4), steps: [0, 1].flatMap(() => [C, D, E, F].map((pc) => ({ notes: [{ midi: 60 + pc, finger: fingerFor(1, pc), hand: 1 as HandIx }], beats: 1 })).concat({ notes: [{ midi: 60 + G, finger: 1, hand: 1 }], beats: 4 })) },
+  beyer(10, 1, [G, F, E, D, C, D, E, F], G, 4),
+];
 
 export const getCombo = (id: string) => COMBOS.find((c) => c.id === id);

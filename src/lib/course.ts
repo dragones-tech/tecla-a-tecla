@@ -1174,6 +1174,7 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'm-l1',
+        warmup: ['beyer-r1', 'beyer-r2'],
         title: 'Posición de Do, por pasos',
         description: 'Mano derecha en Do4–Sol4, un dedo por tecla. A tu ritmo: solo cuenta la nota.',
         intro: [
@@ -1198,6 +1199,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'm-l2',
+        warmup: ['beyer-r3', 'beyer-r4'],
         title: 'Posición de Do, con saltos',
         description: 'Aparecen saltos de tercera: salta una tecla.',
         intro: [
@@ -1222,6 +1224,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'm-l3',
+        warmup: ['beyer-r5', 'beyer-r6'],
         title: 'Con metrónomo',
         description: 'Ahora el ritmo también cuenta, a 60 bpm. Cuenta en voz alta.',
         intro: [
@@ -1243,6 +1246,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'm-l4',
+        warmup: ['beyer-r7', 'beyer-r8'],
         title: 'Posición de Sol',
         description: 'Mano derecha en Sol4–Re5: el pulgar en la nota guía Sol.',
         intro: [
@@ -1267,6 +1271,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'm-l5',
+        warmup: ['beyer-r9', 'beyer-r10'],
         title: 'Mano izquierda',
         description: 'Clave de Fa, Do3–Sol3, meñique en Do: la posición de Do, una octava más abajo.',
         intro: [
@@ -2420,6 +2425,7 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'h-l1',
+        warmup: ['beyer-l1', 'beyer-l2'],
         title: 'Manos alternadas',
         description: 'La melodía pasa de una mano a la otra. Nunca tocan a la vez, pero se leen los dos pentagramas.',
         intro: [
@@ -2449,6 +2455,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l2',
+        warmup: ['beyer-l3', 'beyer-l4', 'beyer-l5'],
         title: 'Una mano sostiene',
         description: 'La izquierda mantiene una nota o una quinta mientras la derecha toca la melodía.',
         intro: [
@@ -2471,6 +2478,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l3',
+        warmup: ['beyer-l6', 'beyer-l7'],
         title: 'Movimiento paralelo',
         description: 'Las dos manos en la misma dirección, a una octava. Fíjate: los dedos no coinciden.',
         intro: [
@@ -2493,6 +2501,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'h-l4',
+        warmup: ['beyer-l8', 'beyer-l9', 'beyer-l10'],
         title: 'Movimiento contrario',
         description: 'En espejo: las manos se alejan y se acercan, con los mismos dedos a la vez.',
         intro: [
