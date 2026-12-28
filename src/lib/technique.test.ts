@@ -52,7 +52,7 @@ test('con metrónomo: emparejar, faltas y notas de más', () => {
 test('combos de Beyer: digitación de la posición y compases completos', async () => {
   const { COMBOS } = await import('./combos.ts');
   const { comboBeats } = await import('./technique.ts');
-  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 29);
+  assert.equal(COMBOS.filter((c) => c.id.startsWith('beyer')).length, 35);
   for (const c of COMBOS.filter((c) => c.id.startsWith('beyer'))) {
     const beats = comboBeats(c);
     assert.ok(beats % 3 === 0 || beats % 4 === 0, c.id);
@@ -135,4 +135,16 @@ test('Beyer a tres manos: el maestro dura lo mismo que el alumno', async () => {
   const end = Math.max(...c.teacher!.map((t) => t.beat + t.beats));
   assert.equal(end, 32);
   assert.deepEqual(c.steps.map((s) => s.notes[0].finger), [1, 2, 3, 2, 4, 3, 2, 1]);
+});
+
+test('Beyer a tres manos: en cada variación el maestro dura lo mismo que el alumno', async () => {
+  const { COMBOS } = await import('./combos.ts');
+  const { comboBeats } = await import('./technique.ts');
+  const trios = COMBOS.filter((c) => c.id.startsWith('beyer-trio'));
+  assert.equal(trios.length, 7);
+  for (const c of trios) {
+    const end = Math.max(...c.teacher!.map((t) => t.beat + t.beats));
+    assert.equal(end, comboBeats(c), c.id);
+    assert.ok(c.teacher!.every((t) => t.midis.every((m) => m >= 21 && m <= 72)), c.id);
+  }
 });

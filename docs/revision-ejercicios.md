@@ -354,9 +354,10 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - Con el metrónomo, el piano toca a la vez la parte del maestro (bajo y acordes) y no se calla cuando tocas.
     - Fuente: edición de E. Heu, París, 1850 («École préliminaire de piano», en francés y español), BnF VM8 S-106 (Gallica bpt6k312805r), imágenes en Wikimedia Commons con {{PD-France}}, pp. 6–7.
     - El escaneo de Universal Edition tenía los acordes empastados; este se lee limpio. Revisé en el escaneo los compases 1 y 7.
-    - Var. 1 del maestro también está leída (los mismos acordes, con el bajo en blancas); falta leer la parte del alumno de esa variación.
+    - **Variaciones 1–6** (la edición Heu trae 12). Cada una es su propio combo, con la parte del alumno (p. 7) y la del maestro (p. 6) leídas del escaneo; la Var. 3 va en 3/4. Revisé contra el escaneo los compases más difíciles: Var. 2 c. 7, Var. 3 c. 2 y Var. 4 c. 7. El único accidente es un La♭ del maestro en la Var. 6, c. 7.
+    - Los combos aceptan el compás explícito (`meter`), para el 3/4 con número par de compases.
 
 ### Pendiente
-- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; las variaciones a tres manos de Beyer (edición Heu de 1850, pp. 6–7) y, más adelante, los dúos de Diabelli Op. 149.
+- Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; las variaciones 7–12 a tres manos de Beyer (edición Heu, pp. 6–7) y, más adelante, los dúos de Diabelli Op. 149.
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

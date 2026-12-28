@@ -45,6 +45,8 @@ export interface Combo {
   teacher?: { beat: number; midis: number[]; beats: number }[];
   /** Qué vigilar (por ejemplo, qué nota se sostiene). */
   hint?: string;
+  /** Pulsos por compás, si no se deduce de la duración total (3/4 con un número de compases par). */
+  meter?: number;
   /** Etapa del curso en que los métodos lo introducen (para «Recomendado ahora»). */
   stage: number;
   /** Tempo de inicio y máximo (negra). */
