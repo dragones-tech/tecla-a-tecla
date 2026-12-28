@@ -97,8 +97,11 @@
       return { midis: [n.midi], beat: starts[i], beats: end - starts[i], velocity: 70, tag: `${n.hand}:${i}` };
     }),
   );
+  /** La parte del maestro, si la hay: suena con lo del alumno (un poco más suave, como acompañamiento). */
+  // svelte-ignore state_referenced_locally
+  const teacherList: DemoEvent[] = (combo.teacher ?? []).map((t, i) => ({ midis: t.midis, beat: t.beat, beats: t.beats, velocity: 56, tag: `t:${i}` }));
   function listen(at = 66) {
-    demo.play(demoList, at);
+    demo.play([...demoList, ...teacherList].sort((a, b) => a.beat - b.beat), at);
   }
 
   // --- La partitura del combo: cada mano en su pentagrama, con el número de dedo ---
@@ -206,6 +209,8 @@
         if (b >= 0) phase = 'playing';
       },
     });
+    // El maestro toca a la vez, desde el primer pulso (y no se calla cuando tocas: es tu acompañamiento).
+    if (teacherList.length) demo.play(teacherList, bpm, { startAt: track.startPerf, keep: true });
     timer = window.setTimeout(endRep, track.endPerf - performance.now() + windows(track.beatMs).match);
   }
 
