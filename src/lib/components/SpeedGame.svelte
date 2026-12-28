@@ -8,7 +8,8 @@
   import { settings } from '../settings.svelte.ts';
   import { toHeader } from '../portal.ts';
   import { isBlack, noteName, vexKey, vexSpelled } from '../notes.ts';
-  import { clefOf, gymScore, masteryKeyOf, pickNote, stepGroup, type ReadingDrill } from '../gym.ts';
+  import { C_POSITION, clefOf, fingerKeyOf, fingerOf, gymScore, masteryKeyOf, pickNote, stepGroup, type ReadingDrill } from '../gym.ts';
+  import HandDiagram from './HandDiagram.svelte';
   import type { LessonResult } from '../progress.ts';
   import Staff from './Staff.svelte';
   import Score, { type ScoreNote } from './Score.svelte';
@@ -58,7 +59,7 @@
   const target = $derived(group[idx]);
 
   function nextGroup() {
-    const first = pickNote(drill.pool, drill.clef, mastery, boost, prev, Math.random);
+    const first = pickNote(drill.pool, drill.clef, mastery, boost, prev, Math.random, drill.mode === 'finger' ? fingerKeyOf : undefined);
     group = drill.mode === 'step' ? stepGroup(first, drill.pool, Math.random) : [first];
     prev = first;
     idx = 0;
@@ -103,7 +104,7 @@
       return;
     }
     if (target === undefined) return;
-    const key = masteryKeyOf(clefOf(drill.clef, target), target);
+    const key = drill.mode === 'finger' ? fingerKeyOf(target) : masteryKeyOf(clefOf(drill.clef, target), target);
     if (e.midi === target) {
       // Primer intento de esta nota: cuenta para el dominio (con su tiempo).
       if (misses === 0) answers.push({ masteryKey: key, correct: true, ms: performance.now() - shownAt });
@@ -146,6 +147,8 @@
 
   const marks = $derived.by((): Record<number, Mark> => {
     const m: Record<number, Mark> = {};
+    // Controles: antes de empezar, dónde va cada mano (posición de Do).
+    if (drill.mode === 'finger' && phase === 'ready') for (const k of drill.pool) m[k] = 'start';
     if (revealed && target !== undefined) m[target] = 'target';
     if (wrongKey !== null) m[wrongKey] = 'wrong';
     return m;
@@ -181,25 +184,36 @@
       {#if phase !== 'playing'}<button class="primary" onclick={start} title="También con cualquier tecla del piano">{phase === 'done' ? 'Otra vez' : 'Empezar'}</button>{/if}
     </div>
     {#if phase === 'ready'}
-      <h2 class="ex-title">{drill.mode === 'step' ? 'Paso o salto' : 'Nota rápida'}</h2>
+      <h2 class="ex-title">{drill.mode === 'step' ? 'Paso o salto' : drill.mode === 'finger' ? 'Controles' : 'Nota rápida'}</h2>
       <p class="sub">
         {drill.mode === 'step'
           ? 'Aparecen tres notas: tócalas seguidas. Lee la distancia: paso (a la nota de al lado) o salto (deja una en medio).'
-          : 'Aparece una nota: tócala en el piano lo antes que puedas.'}
+          : drill.mode === 'finger'
+            ? 'Pon las manos en la posición de Do (marcada en el teclado): un dedo en cada tecla. Sale un dedo: tócalo sin mirar las manos.'
+            : 'Aparece una nota: tócala en el piano lo antes que puedas.'}
         Tienes {SECONDS} segundos. Primero que sea correcta, luego rápida: cada fallo resta un punto.
       </p>
       {#if recordId && best}<p class="best">Tu récord: {best} puntos</p>{/if}
       <p class="ex-next">Toca cualquier tecla del piano para empezar.</p>
     {:else if phase === 'playing'}
       <div class="score">
-        {#if drill.mode === 'note'}
+        {#if drill.mode === 'finger' && target !== undefined}
+          {@const f = fingerOf(target)}
+          <p class="finger-call">{f.hand === 0 ? 'Derecha' : 'Izquierda'} <strong>{f.finger}</strong></p>
+          <HandDiagram hand={f.hand} finger={f.finger} show={drill.clef === 'grand' ? 'both' : f.hand === 0 ? 'right' : 'left'} wrong={wrongKey !== null} />
+        {:else if drill.mode === 'note'}
           <Staff midi={target ?? 60} {clef} state={flashOk ? 'correct' : 'idle'} {ghost} />
         {:else}
           <Score {measures} {clef} maxWidth={420} maxVh={30} />
         {/if}
       </div>
       <div class="ex-feedback {wrongKey !== null ? 'wrong' : ''}" aria-live="polite">
-        {#if wrongKey !== null && revealed && target !== undefined}
+        {#if wrongKey !== null && drill.mode === 'finger' && (C_POSITION[0].includes(wrongKey) || C_POSITION[1].includes(wrongKey))}
+          {@const w = fingerOf(wrongKey)}
+          <strong>Ese es el dedo {w.finger} de la {w.hand === 0 ? 'derecha' : 'izquierda'}.</strong>
+        {:else if wrongKey !== null && drill.mode === 'finger'}
+          <strong>Esa tecla está fuera de la posición de Do: vuelve a poner las manos.</strong>
+        {:else if wrongKey !== null && revealed && target !== undefined}
           <strong>Tocaste {noteName(wrongKey)}. Es {noteName(target)}.</strong>
         {:else if wrongKey !== null}
           <strong>Esa no: la roja es la que tocaste. Vuelve a leer.</strong>
@@ -236,6 +250,17 @@
   }
   .score {
     width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .finger-call {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+  .finger-call strong {
+    font-size: 3rem;
+    margin-left: 0.3rem;
   }
   .result {
     display: flex;

@@ -3,7 +3,7 @@
   // las piezas que ya superaste.
   import { COURSE } from '../course.ts';
   import { getPiece } from '../pieces.ts';
-  import { GYM_SONGS, READING_DRILLS, type GymSong, type ReadingDrill } from '../gym.ts';
+  import { FINGER_DRILLS, GYM_SONGS, READING_DRILLS, type GymSong, type ReadingDrill } from '../gym.ts';
   import type { Progress } from '../progress.ts';
   import { settings } from '../settings.svelte.ts';
 
@@ -42,6 +42,18 @@
     <h1>🏋 Gimnasio</h1>
     <p>Para practicar cuando quieras, sin presión: no cuenta para el curso (solo un poco de XP).</p>
   </header>
+
+  <h2>🖐 Dedos</h2>
+  <p class="why">Memoria muscular: aprende los «controles» (cada dedo de cada mano) hasta tocarlos sin mirar.</p>
+  <div class="cards">
+    {#each FINGER_DRILLS as d (d.id)}
+      <button class="card" onclick={() => ondrill(d)}>
+        <strong>{d.title}</strong>
+        <small>{d.detail}</small>
+        {#if settings.gymBest[d.id]}<span class="best">Récord: {settings.gymBest[d.id]}</span>{/if}
+      </button>
+    {/each}
+  </div>
 
   <h2>Calentar la lectura</h2>
   <p class="why">60 segundos para que leer las notas se vuelva automático. Primero exactitud, luego velocidad.</p>

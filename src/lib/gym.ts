@@ -13,7 +13,8 @@ export type Rng = () => number;
 
 export interface ReadingDrill {
   id: string;
-  mode: 'note' | 'step';
+  /** finger: «controles», sale un dedo de una mano y se toca su tecla en la posición de Do. */
+  mode: 'note' | 'step' | 'finger';
   title: string;
   detail: string;
   /** 'grand': cada nota en su clave (desde Do4, la de Sol). */
@@ -23,6 +24,21 @@ export interface ReadingDrill {
 
 /** Clave en que se escribe una nota en el pentagrama doble. */
 export const clefOf = (clef: Clef | 'grand', midi: number): Clef => (clef === 'grand' ? (midi >= 60 ? 'treble' : 'bass') : clef);
+
+/** Posición de Do: la tecla de cada dedo (1 = pulgar). Derecha Do4–Sol4; izquierda Do3–Sol3 (el meñique en Do3). */
+export const C_POSITION: Record<0 | 1, number[]> = { 0: [60, 62, 64, 65, 67], 1: [55, 53, 52, 50, 48] };
+/** Mano y dedo de una tecla de la posición de Do. */
+export function fingerOf(midi: number): { hand: 0 | 1; finger: number } {
+  const r = C_POSITION[0].indexOf(midi);
+  return r >= 0 ? { hand: 0, finger: r + 1 } : { hand: 1, finger: C_POSITION[1].indexOf(midi) + 1 };
+}
+
+/** Controles: los 10 dedos (cada mano y las dos). */
+export const FINGER_DRILLS: ReadingDrill[] = [
+  { id: 'finger:right', mode: 'finger', title: 'Controles · mano derecha', detail: 'Sale un dedo: toca su tecla', clef: 'treble', pool: C_POSITION[0] },
+  { id: 'finger:left', mode: 'finger', title: 'Controles · mano izquierda', detail: 'Sale un dedo: toca su tecla', clef: 'bass', pool: C_POSITION[1] },
+  { id: 'finger:both', mode: 'finger', title: 'Controles · las dos manos', detail: 'Los 10 dedos, mezclados', clef: 'grand', pool: [...C_POSITION[1], ...C_POSITION[0]] },
+];
 
 export const READING_DRILLS: ReadingDrill[] = [
   { id: 'note:treble', mode: 'note', title: 'Nota rápida · clave de Sol', detail: 'Do4 a Sol5', clef: 'treble', pool: whiteKeysBetween(60, 79) },
@@ -34,14 +50,24 @@ export const READING_DRILLS: ReadingDrill[] = [
 
 /** Clave de dominio de una nota leída y tocada: la misma que usan las lecciones de leer y tocar. */
 export const masteryKeyOf = (clef: Clef, midi: number) => `${clef}:${midi}`;
+/** Dominio de un dedo (controles). */
+export const fingerKeyOf = (midi: number) => `finger:${fingerOf(midi).hand}:${fingerOf(midi).finger}`;
 
 /**
  * Nota siguiente: más a menudo las menos dominadas (y las que se acaban de fallar), nunca la misma dos veces.
  * `boost`: fallos recientes por nota, que vuelven antes.
  */
-export function pickNote(pool: number[], clef: Clef | 'grand', mastery: Record<string, number>, boost: Map<number, number>, prev: number | null, rng: Rng): number {
+export function pickNote(
+  pool: number[],
+  clef: Clef | 'grand',
+  mastery: Record<string, number>,
+  boost: Map<number, number>,
+  prev: number | null,
+  rng: Rng,
+  keyFor: (m: number) => string = (m) => masteryKeyOf(clefOf(clef, m), m),
+): number {
   const options = pool.length > 1 ? pool.filter((m) => m !== prev) : pool;
-  const weight = (m: number) => 1.15 - (mastery[masteryKeyOf(clefOf(clef, m), m)] ?? 0.5) + (boost.get(m) ?? 0);
+  const weight = (m: number) => 1.15 - (mastery[keyFor(m)] ?? 0.5) + (boost.get(m) ?? 0);
   const total = options.reduce((a, m) => a + weight(m), 0);
   let r = rng() * total;
   for (const m of options) {
