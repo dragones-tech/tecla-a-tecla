@@ -36,9 +36,11 @@ export interface Prefs {
   instant: boolean;
   /** Antes de tocar con metrónomo, una vuelta de práctica a tu ritmo (no cuenta para la XP). */
   practiceFirst: boolean;
+  /** Récord personal de cada juego del gimnasio (puntos). */
+  gymBest: Record<string, number>;
 }
 
-export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page', counts: false, instant: false, practiceFirst: true };
+export const DEFAULT_PREFS: Prefs = { sounds: true, naming: 'both', testMode: false, revealAnswer: true, fingering: false, lastLesson: null, hideKeyboard: false, scoreLayout: 'page', counts: false, instant: false, practiceFirst: true, gymBest: {} };
 
 function loadDevice(): Device {
   const defaults: Device = { latencyMs: 0, calibrated: false, pianoOut: true };
@@ -128,6 +130,17 @@ class Settings {
   set counts(v: boolean) {
     this.#p.counts = v;
     this.#save();
+  }
+  get gymBest() {
+    return this.#p.gymBest ?? {};
+  }
+  /** Guarda la puntuación si supera el récord; devuelve si es récord nuevo. */
+  record(id: string, score: number): boolean {
+    const best = this.gymBest[id] ?? 0;
+    if (score <= best) return false;
+    this.#p.gymBest = { ...this.gymBest, [id]: score };
+    this.#save();
+    return true;
   }
   get practiceFirst() {
     return this.#p.practiceFirst;

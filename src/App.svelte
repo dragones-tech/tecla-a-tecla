@@ -10,8 +10,22 @@
   import PianoPanel from './lib/components/PianoPanel.svelte';
   import LessonView from './lib/components/LessonView.svelte';
   import Summary from './lib/components/Summary.svelte';
+  import GymView from './lib/components/GymView.svelte';
+  import SpeedGame from './lib/components/SpeedGame.svelte';
+  import GymSong from './lib/components/GymSong.svelte';
+  import GymShell from './lib/components/GymShell.svelte';
+  import PiecePlayer from './lib/components/PiecePlayer.svelte';
+  import { getPiece } from './lib/pieces.ts';
+  import { warmupFor, type GymSong as Song, type ReadingDrill } from './lib/gym.ts';
 
-  type View = { name: 'home' } | { name: 'lesson'; lesson: Lesson; run: number } | { name: 'summary'; lesson: Lesson; result: LessonResult; goalReached: boolean };
+  type View =
+    | { name: 'home' }
+    | { name: 'lesson'; lesson: Lesson; run: number }
+    | { name: 'summary'; lesson: Lesson; result: LessonResult; goalReached: boolean }
+    | { name: 'gym' }
+    | { name: 'gym-drill'; drill: ReadingDrill; recordId?: string; run: number }
+    | { name: 'gym-song'; song: Song; run: number }
+    | { name: 'gym-piece'; ref: string; run: number };
 
   // Quién practica. Se recuerda solo en esta pestaña: al abrir la app de nuevo se vuelve a elegir,
   // para que nadie sume su práctica al perfil de otro.
@@ -102,6 +116,29 @@
     // Para «Continuar» en la página principal (el modo prueba no cuenta para la historia).
     if (!settings.testMode) settings.lastLesson = lesson.id;
     view = { name: 'lesson', lesson, run: ++run };
+  }
+
+  /** Una partida o canción del gimnasio: un poco de XP y el dominio de las notas (no cuenta para el curso). */
+  function gymResult(result: LessonResult) {
+    if (settings.testMode || !profile) return;
+    progress = applyResult(progress, result, localDay());
+    const id = profile.id;
+    api
+      .addResult(id, result, localDay())
+      .then((r) => {
+        if (profile?.id === id) progress = r.progress;
+      })
+      .catch(failed);
+  }
+
+  /** Calentar la lectura con las notas de la lección que no salió. */
+  function warmup(lesson: Lesson) {
+    const w = warmupFor(lesson)!;
+    view = {
+      name: 'gym-drill',
+      drill: { id: `warmup:${lesson.id}`, mode: 'note', title: `Calentar la lectura · ${lesson.title}`, detail: '', clef: w.clef, pool: w.pool },
+      run: ++run,
+    };
   }
 
   function finish(lesson: Lesson, result: LessonResult) {
@@ -200,6 +237,7 @@
         <span class="test-badge" title="Todo abierto; el progreso no se guarda">Modo prueba</span>
       {/if}
       <div class="stats">
+        <button class="chip" onclick={() => (view = { name: 'gym' })} title="Practicar cuando quieras, sin presión">🏋 Gimnasio</button>
         <span class="stat" title="Racha de días seguidos">🔥 {streak}</span>
         <span class="stat" title="Experiencia total">⭐ {progress.xp}</span>
         <div class="goal" title="Meta diaria: {today.xp}/{progress.dailyGoal} XP">
@@ -294,6 +332,29 @@
         onexit={() => (view = { name: 'home' })}
       />
     {/key}
+  {:else if view.name === 'gym'}
+    <GymView
+      {progress}
+      ondrill={(d) => (view = { name: 'gym-drill', drill: d, recordId: d.id, run: ++run })}
+      onsong={(s) => (view = { name: 'gym-song', song: s, run: ++run })}
+      onpiece={(ref) => (view = { name: 'gym-piece', ref, run: ++run })}
+      onexit={() => (view = { name: 'home' })}
+    />
+  {:else if view.name === 'gym-drill'}
+    {#key view.run}
+      <SpeedGame drill={view.drill} recordId={view.recordId} mastery={progress.mastery} onresult={gymResult} onexit={() => (view = { name: 'gym' })} />
+    {/key}
+  {:else if view.name === 'gym-song'}
+    {#key view.run}
+      <GymSong song={view.song} onresult={gymResult} onexit={() => (view = { name: 'gym' })} />
+    {/key}
+  {:else if view.name === 'gym-piece'}
+    {#key view.run}
+      {@const piece = getPiece(view.ref)}
+      <GymShell title="" onexit={() => (view = { name: 'gym' })}>
+        <PiecePlayer {piece} bpm={null} prepare={false} retry={false} onanswer={() => {}} onnext={() => (view = { name: 'gym' })} />
+      </GymShell>
+    {/key}
   {:else}
     {@const lesson = view.lesson}
     <Summary
@@ -302,6 +363,7 @@
       goalReached={view.goalReached}
       oncontinue={() => (view = { name: 'home' })}
       onrepeat={() => start(lesson)}
+      onwarmup={warmupFor(lesson) ? () => warmup(lesson) : undefined}
     />
   {/if}
 </main>

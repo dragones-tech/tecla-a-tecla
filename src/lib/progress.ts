@@ -86,6 +86,8 @@ export function currentStreak(p: Progress, today: string = localDay()): number {
  * +5 si es perfecta (sin ayudas).
  */
 export function xpFor(result: LessonResult): number {
+  // El gimnasio premia practicar con poco: no compite con las lecciones.
+  if (result.lessonId.startsWith('gym:')) return 3;
   const assisted = Math.min(result.assisted ?? 0, result.firstTryCorrect);
   const perfect = result.firstTryCorrect === result.total && assisted === 0;
   return result.firstTryCorrect - Math.ceil(assisted / 2) + 5 + (perfect ? 5 : 0);

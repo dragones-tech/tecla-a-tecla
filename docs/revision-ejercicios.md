@@ -309,6 +309,25 @@ Páginas de muestra revisadas:
 - **No se ponen nombres fijos en todas las notas**: el ojo leería la palabra y no el pentagrama. Se enseña con notas guía (Faber).
 - **Postura:** la posición de Do (Alfred, Faber) es la de partida. Hay que sentarse frente a Mi4–Fa4, con los codos por delante del cuerpo. El teclado en pantalla sigue abajo, como en un piano real.
 
+### Gimnasio (28/12/2026)
+
+Se entra con el botón «🏋 Gimnasio» del inicio. Es para practicar cuando quieras, sin presión: da 3 XP fijos por partida o canción y no desbloquea lecciones.
+
+- **Calentar la lectura** (60 s, con récord personal):
+  - **Nota rápida**, en clave de Sol, en clave de Fa o en las dos. Es como las tarjetas de Faber y Alfred.
+  - **Paso o salto**: tres notas a distancia de 2.ª o 3.ª, para leer por distancia.
+  - Primero exactitud: puntos = aciertos − fallos.
+  - Las notas falladas y las menos dominadas salen más, y cada respuesta actualiza el dominio de la nota, el mismo que usan las lecciones.
+  - Al no superar una lección de leer notas, el resumen ofrece «🏋 Calentar la lectura» con sus notas.
+- **Canciones por imitación** (*rote pieces*, Piano Safari):
+  - Frase a frase: primero suena sola, luego la copias con el teclado marcando la siguiente tecla, y al final la canción entera. Los fallos no cuentan.
+  - Canciones y fuentes:
+    - **Estrellita**: partitura de la Wikipedia en inglés, revisión 1393041061.
+    - **Martinillo**: las cuatro voces del canon, Wikipedia en inglés, revisión 1393247427.
+    - **Chopsticks**: primera sección, transcrita del impreso de 1877 en Wikimedia Commons.
+  - Descartadas por falta de fuente verificable: Jingle Bells, Los pollitos dicen y Cumpleaños feliz (la partitura de Wikipedia tiene el compás mal sumado).
+- **Lo que ya sabes**: las piezas de lecciones superadas, a tu ritmo y sin contar.
+
 ### Pendiente
 - Sílabas de las semicorcheas en español: buscar fuente (Faber o un método en español).
 - Probarlo todo con el Casio de verdad.

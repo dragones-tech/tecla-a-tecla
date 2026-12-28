@@ -3239,8 +3239,55 @@ const STAGE6: PieceSource[] = [
   },
 ];
 
+/**
+ * Canciones del gimnasio, por imitación: se escucha una frase y se copia, guiado por el teclado (rote pieces, como en
+ * Piano Safari). Transcritas de fuentes verificables; sin digitación (no se inventa).
+ */
+const GYM: PieceSource[] = [
+  {
+    id: 'gym-chopsticks',
+    title: 'Chopsticks',
+    source:
+      'Euphemia Allen (como «Arthur de Lulli»), The Celebrated Chop Waltz, 1877: primera sección, hasta FINE, solo la mano derecha (como se toca con dos dedos). Dominio público. Fuente: el impreso de 1877 en Wikimedia Commons (File:The Celebrated Chop Waltz (Solo), 1877, pp.1-2.png).',
+    clef: 'treble',
+    time: '3/4',
+    meter: 3,
+    score: `
+      | f5+g5 f5+g5 f5+g5 | f5+g5 f5+g5 f5+g5 | e5+g5 e5+g5 e5+g5 | e5+g5 e5+g5 e5+g5
+      | d5+b5 d5+b5 d5+b5 | d5+b5 d5+b5 d5+b5 | c5+c6 c5+c6 c5+c6 | c5+c6 d5+b5 e5+a5
+      | f5+g5 f5+g5 f5+g5 | f5+g5 f5+g5 f5+g5 | e5+g5 e5+g5 e5+g5 | e5+g5 e5+g5 e5+g5
+      | d5+b5 d5+b5 d5+b5 | d5+b5 d5+b5 d5+b5 | c5+c6 g5 e5 | c5 r r |`,
+  },
+  {
+    id: 'gym-estrellita',
+    title: 'Estrellita, ¿dónde estás?',
+    source:
+      'Melodía francesa «Ah! vous dirai-je, maman» (s. XVIII), con la que se canta «Twinkle, Twinkle, Little Star» (1806). Dominio público. Fuente: la partitura del artículo «Twinkle, Twinkle, Little Star» de la Wikipedia en inglés (revisión 1393041061).',
+    clef: 'treble',
+    time: '4/4',
+    meter: 4,
+    score: `
+      | c4 c4 g4 g4 | a4 a4 g4:h | f4 f4 e4 e4 | d4 d4 c4:h
+      | g4 g4 f4 f4 | e4 e4 d4:h | g4 g4 f4 f4 | e4 e4 d4:h
+      | c4 c4 g4 g4 | a4 a4 g4:h | f4 f4 e4 e4 | d4 d4 c4:h |`,
+  },
+  {
+    id: 'gym-martinillo',
+    title: 'Martinillo (Frère Jacques)',
+    source:
+      'Canción popular francesa (impresa en 1811). Dominio público. Fuente: las cuatro voces del canon en la partitura del artículo «Frère Jacques» de la Wikipedia en inglés (revisión 1393247427), una tras otra.',
+    clef: 'treble',
+    time: '4/4',
+    meter: 4,
+    key: 'F',
+    score: `
+      | f4 g4 a4 f4 | f4 g4 a4 f4 | a4 bb4 c5:h | a4 bb4 c5:h
+      | c5:8 d5:8 c5:8 bb4:8 a4 f4 | c5:8 d5:8 c5:8 bb4:8 a4 f4 | f4 c4 f4:h | f4 c4 f4:h |`,
+  },
+];
+
 export const PIECES: Record<string, Piece> = Object.fromEntries(
-  [...SOURCES, ...BROKEN, ...POPULAR, ...CADENCES, ...MINUETS, ...BURGMULLER, ...SCHUMANN, ...TCHAIKOVSKY, ...STAGE4, ...CHOPIN, ...STAGE5, ...STAGE6, ...HANON_PIECES, ...PEDAL_SOURCES].map(({ score, left, leftTreble, rightBass, chords, vocal, lyrics, changes, continues, ...p }) => {
+  [...SOURCES, ...GYM, ...BROKEN, ...POPULAR, ...CADENCES, ...MINUETS, ...BURGMULLER, ...SCHUMANN, ...TCHAIKOVSKY, ...STAGE4, ...CHOPIN, ...STAGE5, ...STAGE6, ...HANON_PIECES, ...PEDAL_SOURCES].map(({ score, left, leftTreble, rightBass, chords, vocal, lyrics, changes, continues, ...p }) => {
     // Armadura y compás de cada compás, si cambian.
     let keys: string[] | undefined, times: string[] | undefined;
     if (changes) {

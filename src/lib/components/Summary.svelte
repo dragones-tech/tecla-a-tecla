@@ -8,9 +8,11 @@
     goalReached: boolean;
     oncontinue: () => void;
     onrepeat: () => void;
+    /** Si hubo fallos y la lección es de leer notas: un minuto de lectura rápida con sus notas. */
+    onwarmup?: () => void;
   }
 
-  let { result, streak, goalReached, oncontinue, onrepeat }: Props = $props();
+  let { result, streak, goalReached, oncontinue, onrepeat, onwarmup }: Props = $props();
 
   const accuracy = $derived(Math.round((result.firstTryCorrect / result.total) * 100));
   // Solo las preguntas de notas miden el tiempo de respuesta.
@@ -43,6 +45,9 @@
   {#if goalReached}<p class="goal">Meta diaria cumplida.</p>{/if}
   {#if timed.length && avgSeconds > 3}<p class="tip">Objetivo: responder en menos de 3 segundos. Repite la lección para ganar soltura.</p>{/if}
   <div class="actions">
+    {#if onwarmup && result.firstTryCorrect < result.total}
+      <button class="secondary" onclick={onwarmup} title="Un minuto de lectura rápida con las notas de esta lección">🏋 Calentar la lectura</button>
+    {/if}
     <button class="secondary" onclick={onrepeat} title="También con la tecla más grave del piano (La0)">Repetir</button>
     <button class="primary" onclick={oncontinue} title="También con la tecla más aguda del piano (Do8) o Enter">Continuar</button>
   </div>

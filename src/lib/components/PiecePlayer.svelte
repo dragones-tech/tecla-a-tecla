@@ -24,6 +24,8 @@
     autoNext?: boolean;
     retryLabel?: string;
     onfix?: (measure: number) => void;
+    /** Por imitación (gimnasio): suena primero, el teclado guía y no hay fallo que cuente. */
+    rote?: boolean;
     onanswer: (correct: boolean) => void;
     onnext: () => void;
   }
@@ -40,6 +42,7 @@
     autoNext,
     retryLabel,
     onfix,
+    rote = false,
     onanswer,
     onnext,
   }: Props = $props();
@@ -185,7 +188,9 @@
 {#if piece.left || piece.chords || piece.measures.some((m) => m.some((n) => n.midis.length > 1))}
   <HandsExercise
     {piece}
-    subtitle={q.bpm
+    subtitle={rote
+      ? 'Escucha y copia: sigue las teclas marcadas. Mira la partitura de reojo: así se escribe lo que tocas.'
+      : q.bpm
       ? `Con metrónomo, a ${q.bpm} bpm. Sigue adelante aunque falles una nota.`
       : memory
         ? 'De memoria, a tu ritmo. La partitura aparece al terminar.'
@@ -200,21 +205,25 @@
     {memory}
     bpm={q.bpm}
     prepare={q.prepare ? prepare : undefined}
-    {maxErrors}
+    maxErrors={rote ? 9999 : maxErrors}
+    {rote}
     {banner}
     {autoNext}
     {retryLabel}
     {onfix}
-    demoFirst={!memory && !sightReading}
+    demoFirst={rote || (!memory && !sightReading)}
     instantAllowed={!sightReading}
-    practiceFirst={!sightReading && !memory && !autoNext}
+    practiceFirst={!rote && !sightReading && !memory && !autoNext}
+    autoListen={rote}
     {onanswer}
     {onnext}
   />
 {:else}
 <SequenceExercise
   title={piece.title}
-  subtitle={q.bpm
+  subtitle={rote
+    ? 'Escucha y copia: sigue las teclas marcadas. Mira la partitura de reojo: así se escribe lo que tocas.'
+    : q.bpm
     ? `Con metrónomo, a ${q.bpm} bpm. Sigue adelante aunque falles una nota.`
     : memory
       ? 'De memoria, a tu ritmo. La partitura aparece al terminar.'
@@ -236,19 +245,20 @@
   continued={piece.continued}
   expression={piece.expression}
   page
-  {maxErrors}
+  maxErrors={rote ? 9999 : maxErrors}
   prepare={q.prepare ? prepare : undefined}
   bpm={q.bpm}
-  showTarget={false}
+  showTarget={rote}
   requireEvenness={false}
   {range}
   {banner}
   {autoNext}
   {retryLabel}
   {onfix}
-  demoFirst={!memory && !sightReading}
+  demoFirst={rote || (!memory && !sightReading)}
     instantAllowed={!sightReading}
-    practiceFirst={!sightReading && !memory && !autoNext}
+    practiceFirst={!rote && !sightReading && !memory && !autoNext}
+    autoListen={rote}
   fingerToggle={/Mutopia/.test(piece.source) && seq.some((n) => n.above)}
   {onanswer}
   {onnext}

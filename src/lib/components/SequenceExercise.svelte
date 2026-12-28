@@ -118,6 +118,8 @@
      * profesor: primero despacio, luego «tócamelo» a tempo). No en primera vista ni de memoria.
      */
     practiceFirst?: boolean;
+    /** Al empezar, suena la pieza (canciones por imitación: primero se escucha, luego se copia). */
+    autoListen?: boolean;
     /** La digitación (above) es de la edición y se puede ocultar (piezas). En las escalas se ve siempre. */
     fingerToggle?: boolean;
     onanswer: (correct: boolean) => void;
@@ -162,6 +164,7 @@
     demoFirst = false,
     instantAllowed = true,
     practiceFirst = false,
+    autoListen = false,
   }: Props = $props();
   // svelte-ignore state_referenced_locally
   const beatsOfMeasure = (m: number) => measureBeats?.[m] ?? meter;
@@ -592,6 +595,7 @@
 
   onMount(() => {
     const unsub = input.subscribe(onNote);
+    const auto = autoListen ? window.setTimeout(() => listen(), 500) : undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && practicing && !e.repeat) {
         // Saltar la práctica (también con Do8 desde el piano).
@@ -616,6 +620,7 @@
       window.removeEventListener('keydown', onKey);
       clearTimeout(timer);
       clearTimeout(flashTimer);
+      clearTimeout(auto);
       track?.stop();
       stopScheduled();
       demo.stop();

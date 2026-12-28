@@ -45,6 +45,10 @@
     instantAllowed?: boolean;
     /** Con metrónomo: antes, una vuelta de práctica a tu ritmo, con ayuda y sin contar (ver SequenceExercise). */
     practiceFirst?: boolean;
+    /** Al empezar, suena la pieza (canciones por imitación: primero se escucha, luego se copia). */
+    autoListen?: boolean;
+    /** Por imitación: el teclado marca siempre lo siguiente (aquí no se lee: se copia lo que se oyó). */
+    rote?: boolean;
     onanswer: (correct: boolean) => void;
     onnext: () => void;
   }
@@ -64,6 +68,8 @@
     demoFirst = false,
     instantAllowed = true,
     practiceFirst = false,
+    autoListen = false,
+    rote = false,
     onanswer,
     onnext,
   }: Props = $props();
@@ -432,6 +438,8 @@
 
   const marks = $derived.by((): Record<number, Mark> => {
     const m: Record<number, Mark> = {};
+    if (rote && !tempo && phase === 'playing' && ev < events.length)
+      for (const n of keysOf(events[ev])) if (!pressed.includes(n)) m[n] = 'target';
     // Ayuda solo tras un fallo: se marcan las notas que faltan del momento actual.
     if (wrongKey !== null) {
       // Al colocar las manos, se marcan enseguida; tocando, al segundo fallo (como en todos los ejercicios).
@@ -769,6 +777,7 @@
     // Sin preparación, se empieza tocando: si la voz entra antes que el piano (anacrusa), la canta primero,
     // como quien canta antes de que entre el piano.
     const pickup = phase === 'playing' ? window.setTimeout(singPickup, 700) : undefined;
+    const auto = autoListen ? window.setTimeout(() => listen(), 500) : undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && practicing && !e.repeat) {
         // Saltar la práctica (también con Do8 desde el piano).
@@ -793,6 +802,7 @@
       window.removeEventListener('keydown', onKey);
       clearTimeout(timer);
       clearTimeout(pickup);
+      clearTimeout(auto);
       clearTimeout(flashTimer);
       track?.stop();
       stopScheduled();
