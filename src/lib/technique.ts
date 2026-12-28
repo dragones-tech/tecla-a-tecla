@@ -38,6 +38,8 @@ export interface Combo {
   hands: 'right' | 'left' | 'both';
   steps: ComboStep[];
   holds?: ComboHold[];
+  /** Qué vigilar (por ejemplo, qué nota se sostiene). */
+  hint?: string;
   /** Etapa del curso en que los métodos lo introducen (para «Recomendado ahora»). */
   stage: number;
   /** Tempo de inicio y máximo (negra). */

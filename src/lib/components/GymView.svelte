@@ -6,16 +6,26 @@
   import { FINGER_DRILLS, GYM_SONGS, READING_DRILLS, type GymSong, type ReadingDrill } from '../gym.ts';
   import type { Progress } from '../progress.ts';
   import { settings } from '../settings.svelte.ts';
+  import { COMBOS } from '../combos.ts';
+  import type { Combo } from '../technique.ts';
+  import { access, currentStage } from '../journey.ts';
 
   interface Props {
     progress: Progress;
     ondrill: (d: ReadingDrill) => void;
     onsong: (s: GymSong) => void;
     onpiece: (ref: string) => void;
+    oncombo: (c: Combo) => void;
     onexit: () => void;
   }
 
-  let { progress, ondrill, onsong, onpiece, onexit }: Props = $props();
+  let { progress, ondrill, onsong, onpiece, oncombo, onexit }: Props = $props();
+
+  /** Etapa del curso en que vas: el primer combo de esa etapa (o anterior) aún no dominado es el recomendado. */
+  const stageNow = $derived(currentStage(access(progress, false)));
+  const recommended = $derived(
+    COMBOS.filter((c) => c.stage <= stageNow).find((c) => (progress.mastery[`combo:${c.id}`] ?? 0) < 0.8)?.id ?? null,
+  );
 
   /** Piezas de lecciones ya superadas (en modo prueba, todas), sin repetir. */
   const known = $derived.by(() => {
@@ -54,6 +64,21 @@
       </button>
     {/each}
   </div>
+
+  {#if COMBOS.length}
+    <h3>Combos</h3>
+    <p class="why">Patrones de cinco dedos de los métodos clásicos. Cópialos y, con metrónomo, tres veces limpias seguidas suben el tempo.</p>
+    <div class="cards">
+      {#each COMBOS as c (c.id)}
+        <button class="card" class:rec={c.id === recommended} onclick={() => oncombo(c)}>
+          {#if c.id === recommended}<span class="tag">Recomendado ahora</span>{:else if c.stage > stageNow}<span class="tag soft">Aún no llega en el curso: juega igual</span>{/if}
+          <strong>{c.title}</strong>
+          <small>{c.hands === 'both' ? 'Las dos manos' : c.hands === 'right' ? 'Mano derecha' : 'Mano izquierda'}</small>
+          {#if settings.gymBest[`combo:${c.id}`]}<span class="best">Récord: {settings.gymBest[`combo:${c.id}`]} bpm</span>{/if}
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   <h2>Calentar la lectura</h2>
   <p class="why">60 segundos para que leer las notas se vuelva automático. Primero exactitud, luego velocidad.</p>
@@ -136,6 +161,22 @@
   }
   .card small {
     color: var(--muted);
+  }
+  .card.rec {
+    border-color: var(--good);
+    box-shadow: 0 0 0 2px var(--good) inset;
+  }
+  .tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--good);
+  }
+  .tag.soft {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  h3 {
+    margin: 0.5rem 0 0;
   }
   .best {
     font-size: 0.9rem;
