@@ -64,6 +64,10 @@
   let hits: (NoteHit | undefined)[][] = [];
   let lastHit = new Map<number, NoteHit>();
   let events: TakeEvent[] = [];
+  /** Cuándo se tocó la primera nota que arrancó la cuenta (las otras de ese acorde no cuentan como tocadas). */
+  let triggerAt = -Infinity;
+  /** Margen para el resto del acorde de arranque (las notas de un acorde no llegan a la vez del todo). */
+  const TRIGGER_CHORD_MS = 250;
   let track: ClickTrack | null = null;
   let beat: number | null = $state(null);
   let timer = 0;
@@ -278,10 +282,13 @@
     if (phase === 'ready') {
       if (combo.steps[0].notes.some((n) => n.midi === e.midi)) {
         clearTimeout(timer);
+        triggerAt = e.time;
         startRep();
       }
       return;
     }
+    // El resto del acorde de arranque (las dos manos, o un acorde): coloca las manos, no es parte de la vuelta.
+    if (phase === 'counting' && e.time - triggerAt < TRIGGER_CHORD_MS && combo.steps[0].notes.some((n) => n.midi === e.midi)) return;
     if (phase === 'counting' || phase === 'playing') events.push({ midi: e.midi, on: e.time - settings.latencyMs, velocity: e.velocity });
   }
 
@@ -360,11 +367,11 @@
     {#if phase === 'learn' && wrongKey !== null}
       <strong>Esa no: mira la tecla marcada y el número de dedo.</strong>
     {:else if phase === 'learn'}
-      <span class="ex-next">Bien seguidas: {learnClean}/{LEARN_REPS}</span>
+      <span class="ex-next">Bien seguidas: {learnClean}/{LEARN_REPS} · los números naranjas son los dedos</span>
     {:else if phase === 'ready' && (!last || check)}
-      <span class="ex-next">Con metrónomo: toca la primera nota (o «Empezar») y suena un compás de cuenta.</span>
+      <span class="ex-next">Con metrónomo: toca la primera nota (o «Empezar») y suena un compás de cuenta, {Array.from({ length: meter }, (_, i) => i + 1).join(' ')}. Después, la primera nota otra vez, en el 1. Los números naranjas son los dedos, no los tiempos.</span>
     {:else if phase === 'counting'}
-      <span class="big">Prepárate…</span>
+      <span class="big">Prepárate: entras en el 1</span>
     {/if}
     {#if last && phase !== 'counting' && phase !== 'playing'}
       <strong>{last.clean ? '✓ Limpia' : '✗ Todavía no'}{last.onTime ? ` · ${last.onTime}` : ''}</strong>

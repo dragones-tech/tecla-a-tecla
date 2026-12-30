@@ -363,6 +363,8 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - Fuente: edición de E. Heu, París, 1850 («École préliminaire de piano», en francés y español), BnF VM8 S-106 (Gallica bpt6k312805r), imágenes en Wikimedia Commons con {{PD-France}}, pp. 6–7.
     - El escaneo de Universal Edition tenía los acordes empastados; este se lee limpio. Revisé en el escaneo los compases 1 y 7.
     - **Variaciones 1–6** (la edición Heu trae 12). Cada una es su propio combo, con la parte del alumno (p. 7) y la del maestro (p. 6) leídas del escaneo; la Var. 3 va en 3/4. Revisé contra el escaneo los compases más difíciles: Var. 2 c. 7, Var. 3 c. 2 y Var. 4 c. 7. El único accidente es un La♭ del maestro en la Var. 6, c. 7.
+    - **Arranque con metrónomo (29/12/2026):** la primera nota (o el primer acorde, con las dos manos) arranca la cuenta, y el resto de ese acorde ya no cuenta como nota de más. Antes, en los combos a dos manos y en los de acordes, una vuelta perfecta salía «Todavía no · 1 de más». Probado tocando los 50 combos a tiempo en el navegador: todos salen «Limpia».
+    - **Digitación distinta de la cuenta:** en todas las partituras, los números de dedo van pequeños, en cursiva y en naranja. Los números de conteo van en negrita y oscuros. En Beyer n.º 6 el «4» del primer dedo se leía como «empieza en el 4». La cuenta dice «Prepárate: entras en el 1».
     - Cada combo lleva el compás de su fuente (`meter`, obligatorio): ya no se deduce de la duración total. Deducirlo ponía Schmitt n.º 1 en 3/4 (dos compases de 4/4 y una negra final suman 9 pulsos). Los 3/4 son Beyer 2, 3 y 7 de cada mano, en espejo 3 y 7, y la Var. 3 a tres manos; el resto, 4/4. Una prueba comprueba que ninguna nota cruce la barra.
 
 ### Pendiente

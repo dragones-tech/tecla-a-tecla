@@ -223,6 +223,8 @@
 
   const INK = '#1f2a44';
   const COUNT_INK = '#4a5878';
+  /** Digitación: color propio (no el de los números de conteo). */
+  const FINGER_INK = '#b8650a';
   /** Números de conteo dibujados: su pulso en la pieza, lo que dura y su fondo (se enciende con el reloj). */
   let countEls: { beat: number; len: number; bg: SVGRectElement }[] = [];
   const fontsReady = document.fonts.load('30px Bravura');
@@ -500,7 +502,9 @@
         // La digitación (un número del 1 al 5): legible, pero gris y recta, para no confundirla con el 3 de los tresillos.
         const annotation = (t: string) => {
           const a = new Annotation(t);
-          if (/^[1-5]$/.test(t)) a.setFont('sans-serif', 16, 'bold').setStyle({ fillStyle: '#7a8194', strokeStyle: '#7a8194' });
+          // La digitación, pequeña, en cursiva y de otro color: que no se confunda con los números de conteo (1 2 3 4,
+          // en negrita y oscuros). Un «4» de dedo en la primera nota se leía como «empieza en el 4».
+          if (/^[1-5]( [1-5])*$/.test(t)) a.setFont('Georgia, serif', 14, 'normal', 'italic').setStyle({ fillStyle: FINGER_INK, strokeStyle: FINGER_INK });
           return a;
         };
         if (src.above) sn.addModifier(annotation(src.above).setVerticalJustification(AnnotationVerticalJustify.TOP), 0);
