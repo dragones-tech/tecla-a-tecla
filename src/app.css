@@ -139,6 +139,16 @@ button.link {
 .ex-feedback.wrong {
   color: var(--bad);
 }
+/* Pista tras un fallo: lo esencial en grande, para leerlo de un vistazo; el porqué, debajo y pequeño. */
+.hint-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.hint-detail {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
 .ex-next {
   color: var(--muted);
   font-size: 0.9rem;

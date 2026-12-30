@@ -307,8 +307,9 @@ Páginas de muestra revisadas:
   - En los acordes, cada nota se pinta de verde en cuanto está pulsada.
   - Con metrónomo, en el resultado, cada nota equivocada lleva su nombre debajo, junto a la roja de lo que se tocó.
 - **Pista por distancias tras un fallo (29/12/2026)**: en melodías, primera vista, piezas (una y dos manos) y el Gimnasio, el primer fallo ya no dice solo «Esa no». Dice qué distancia tocaste y cuál está escrita, sin dar el nombre de la nota:
-  - Desde la nota anterior, si está a una 5.ª o menos: «Tocaste Sol4: subiste un salto (3.ª). Desde Mi4, la nota escrita sube un paso (2.ª), de la línea al espacio de al lado: la tecla blanca de al lado».
-  - Si no, desde la nota guía más cercana: «Busca la nota guía más cercana: Fa5, en la 5.ª línea. Desde ahí…».
+  - Tiene que leerse de un vistazo, con las manos en el piano: un título corto y grande con lo esencial, y debajo, pequeño, el porqué.
+  - Desde la nota anterior, si está a una 5.ª o menos: **«Desde Mi4: sube un paso ↑»** · «Línea → espacio, la tecla de al lado. Tocaste Sol4: subiste un salto».
+  - Si no, desde la nota guía más cercana: **«Desde la guía Fa5: sube un salto ↑»** · «Fa5 está en la 5.ª línea; línea → línea, salta 1 tecla».
   - Casos aparte: la octava equivocada, la letra bien pero sin el ♯/♭ (de la armadura o escrito), y una tecla negra cuando la nota es blanca.
   - La respuesta sigue llegando al segundo fallo. No hay pista de memoria, por imitación, al transportar ni en el cifrado. En las notas sueltas, el segundo paso («la estrategia») también lee la distancia desde la nota guía en vez de «línea, espacio, línea…».
   - No se enseña a contar línea por línea desde abajo: los métodos lo desaconsejan porque se vuelve una muleta lenta.

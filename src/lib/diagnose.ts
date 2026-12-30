@@ -158,7 +158,7 @@ export function strategy(target: number, clef: Clef | null): { message: string; 
     return { message: `Es una de las notas guía: mira la clave y en qué ${isLine(staffPosition(target, clef)) ? 'línea' : 'espacio'} está.`, guide };
   const d = diatonicIndex(target) - diatonicIndex(guide);
   return {
-    message: `Lee desde la nota guía: ${noteName(guide)}, en ${staffWhere(guide, clef)}. Desde ahí, la nota ${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}, ${distanceHow(d, isLine(staffPosition(target, clef)))}.`,
+    message: `Desde la guía ${noteName(guide)} (${staffWhere(guide, clef)}): ${move(d)}, ${distanceHow(d, isLine(staffPosition(target, clef)))}.`,
     guide,
   };
 }
@@ -182,70 +182,72 @@ export function writtenIndex(w: Written): number {
   return isBlack(w.midi) ? diatonicIndex(w.midi - 1) : diatonicIndex(w.midi);
 }
 
-/** Nombre de la distancia: «un paso (2.ª)», «un salto (3.ª)», «una 4.ª»… */
+/** Nombre corto de la distancia: «un paso», «un salto», «una 4.ª»… */
 export function distanceName(steps: number): string {
   const n = Math.abs(steps);
   if (n === 0) return 'la misma nota';
-  if (n === 1) return 'un paso (2.ª)';
-  if (n === 2) return 'un salto (3.ª)';
+  if (n === 1) return 'un paso';
+  if (n === 2) return 'un salto';
   if (n === 7) return 'una octava';
   if (n > 7) return 'más de una octava';
   return `una ${n + 1}.ª`;
 }
 
-/** Cómo se ve y cómo se toca una distancia: «del espacio a la línea de al lado: la tecla blanca de al lado». */
+/** Cómo se ve y cómo se toca, en pocas palabras: «línea → espacio, la tecla de al lado». */
 export function distanceHow(steps: number, targetOnLine: boolean): string {
   const n = Math.abs(steps);
   const to = targetOnLine ? 'línea' : 'espacio';
-  const fromPlace = (onLine: boolean) => (onLine ? 'la línea' : 'el espacio');
-  const de = (onLine: boolean) => (onLine ? 'de la línea' : 'del espacio');
-  if (n === 0) return `en ${fromPlace(targetOnLine)} de antes: la misma tecla`;
-  const staff =
-    n === 1
-      ? `${de(!targetOnLine)} ${targetOnLine ? 'a la línea' : 'al espacio'} de al lado`
-      : n % 2 === 0
-        ? `de ${to} a ${to}`
-        : `${de(!targetOnLine)} ${targetOnLine ? 'a una línea' : 'a un espacio'}`;
-  const keys = n === 1 ? 'la tecla blanca de al lado' : `deja ${n - 1} tecla${n > 2 ? 's' : ''} blanca${n > 2 ? 's' : ''} en medio`;
-  return `${staff}: ${keys}`;
+  const from = n % 2 === 0 ? to : targetOnLine ? 'espacio' : 'línea';
+  if (n === 0) return 'la misma tecla';
+  const keys = n === 1 ? 'la tecla de al lado' : `salta ${n - 1} tecla${n > 2 ? 's' : ''}`;
+  return `${from} → ${to}, ${keys}`;
 }
 
 const nameOf = (w: Written) => (w.vex ? vexName(w.vex) : noteName(w.midi));
+const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+const move = (d: number) => (d === 0 ? 'se repite =' : `${d > 0 ? 'sube' : 'baja'} ${distanceName(d)} ${d > 0 ? '↑' : '↓'}`);
+
+/** Pista corta: lo esencial (se lee de un vistazo, en grande) y el porqué (debajo, en pequeño). */
+export interface Hint {
+  title: string;
+  detail: string;
+}
 
 /**
- * Pista tras un fallo leyendo en el pentagrama, sin dar la respuesta: qué distancia tocaste y cuál está escrita,
- * desde la nota anterior (si está cerca, hasta una 5.ª) o desde la nota guía más cercana.
+ * Pista tras un fallo leyendo en el pentagrama, sin dar la respuesta: la distancia escrita desde la nota anterior
+ * (si está cerca, hasta una 5.ª) o desde la nota guía más cercana, y la que tocaste.
  * `played` es la tecla tocada (en la octava escrita, si la nota va bajo 8va).
  */
-export function readingHint(target: Written, played: number, clef: Clef | null, from?: Written | null): string {
+export function readingHint(target: Written, played: number, clef: Clef | null, from?: Written | null): Hint {
   const p = noteName(played);
   const t = writtenIndex(target);
   const natural = fromDiatonic(t);
   const acc = target.midi - natural;
 
   if (pitchClass(played) === pitchClass(target.midi) && played !== target.midi)
-    return `Tocaste ${p}: el nombre es correcto, pero la octava no. La nota está ${played < target.midi ? 'más arriba (a la derecha)' : 'más abajo (a la izquierda)'}.`;
+    return { title: `Otra octava: ${played < target.midi ? 'más arriba ↑' : 'más abajo ↓'}`, detail: `Tocaste ${p}: el nombre está bien.` };
   if (!isBlack(played) && diatonicIndex(played) === t && acc !== 0) {
     const written = !!target.vex && /^[a-g](#|b)/i.test(target.vex);
-    return `Tocaste ${p}: es esa nota, pero lleva ${acc > 0 ? 'sostenido' : 'bemol'}${written ? '' : ' (por la armadura)'}: la tecla negra de ${acc > 0 ? 'la derecha' : 'la izquierda'}.`;
+    return {
+      title: `Lleva ${acc > 0 ? '♯' : '♭'}: la tecla negra de ${acc > 0 ? 'la derecha' : 'la izquierda'}`,
+      detail: `Tocaste ${p}: la nota está bien${written ? '' : ', pero mira la armadura'}.`,
+    };
   }
-  if (!clef) return `Tocaste ${p}. ${landmark(pitchClass(natural))}`;
+  if (!clef) return { title: landmark(pitchClass(natural)), detail: `Tocaste ${p}.` };
 
   const onLine = isLine(staffPosition(natural, clef));
-  const black = isBlack(played) && acc === 0 ? ', una tecla negra (esta nota es blanca)' : '';
+  const black = isBlack(played) && acc === 0;
   if (from && Math.abs(t - writtenIndex(from)) <= 4) {
-    const f = writtenIndex(from);
-    const d = t - f;
-    const dp = isBlack(played) ? null : diatonicIndex(played) - f;
-    const yours = dp === null || black ? black : dp === 0 ? ': repetiste la nota' : `: ${dp > 0 ? 'subiste' : 'bajaste'} ${distanceName(dp)}`;
-    const move = d === 0 ? 'se repite' : `${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}`;
-    return `Tocaste ${p}${yours}. Desde ${nameOf(from)}, la nota escrita ${move}, ${distanceHow(d, onLine)}.`;
+    const d = t - writtenIndex(from);
+    const dp = black ? null : diatonicIndex(played) - writtenIndex(from);
+    const yours = black ? 'una tecla negra' : dp === 0 ? 'la repetiste' : `${dp! > 0 ? 'subiste' : 'bajaste'} ${distanceName(dp!)}`;
+    return { title: `Desde ${nameOf(from)}: ${move(d)}`, detail: `${cap(distanceHow(d, onLine))}. Tocaste ${p}: ${yours}.` };
   }
   const guide = nearestGuide(natural, clef);
-  if (guide === natural)
-    return `Tocaste ${p}${black}. Es una de tus notas guía: mira la clave y en qué ${onLine ? 'línea' : 'espacio'} está.`;
+  const tocaste = `Tocaste ${p}${black ? ', una tecla negra' : ''}.`;
+  if (guide === natural) return { title: 'Es una nota guía', detail: `Mira en qué ${onLine ? 'línea' : 'espacio'} está. ${tocaste}` };
   const d = t - diatonicIndex(guide);
-  return `Tocaste ${p}${black}. Busca la nota guía más cercana: ${noteName(guide)}, en ${staffWhere(guide, clef)}. Desde ahí, la nota ${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}, ${distanceHow(d, onLine)}.`;
+  return { title: `Desde la guía ${noteName(guide)}: ${move(d)}`, detail: `${noteName(guide)} está en ${staffWhere(guide, clef)}; ${distanceHow(d, onLine)}. ${tocaste}` };
 }
 
 /** Tercer paso: la respuesta. */

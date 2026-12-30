@@ -10,7 +10,7 @@
   import { toHeader } from '../portal.ts';
   import { isBlack, noteName, vexKey, vexSpelled } from '../notes.ts';
   import { C_POSITION, clefOf, fingerKeyOf, fingerOf, guideGroup, gymScore, masteryKeyOf, pickNote, stepGroup, type ReadingDrill } from '../gym.ts';
-  import { readingHint } from '../diagnose.ts';
+  import { readingHint, type Hint } from '../diagnose.ts';
   import HandDiagram from './HandDiagram.svelte';
   import type { LessonResult } from '../progress.ts';
   import Staff from './Staff.svelte';
@@ -229,7 +229,7 @@
         {:else if wrongKey !== null && revealed && target !== undefined}
           <strong>Tocaste {noteName(wrongKey)}. Es {noteName(target)}.</strong>
         {:else if wrongKey !== null}
-          <strong>{hint ?? 'Esa no: la roja es la que tocaste. Vuelve a leer.'}</strong>
+          {#if hint}<strong class="hint-title">{hint.title}</strong><span class="hint-detail">{hint.detail}</span>{:else}<strong>Esa no: la roja es la que tocaste. Vuelve a leer.</strong>{/if}
         {:else}
           <span class="points">{gymScore(correct, wrong)} puntos</span>
         {/if}

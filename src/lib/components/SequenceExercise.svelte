@@ -740,7 +740,7 @@
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
       {#if wrongKey !== null && !showTarget && (misses < 2 || !settings.revealAnswer)}
-        <strong>{distanceHint ?? 'Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.'}</strong>
+        {#if distanceHint}<strong class="hint-title">{distanceHint.title}</strong><span class="hint-detail">{distanceHint.detail}</span>{:else}<strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>{/if}
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {slipHint ? slipHint(index) : `La nota resaltada es ${noteName(notes[index].midi!)}.`}

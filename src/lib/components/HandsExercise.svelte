@@ -12,7 +12,7 @@
   import { settings } from '../settings.svelte.ts';
   import { evaluateTiming, instantHit, timingTip, windows, type Played } from '../rhythm.ts';
   import { isBlack, noteName, vexName, vexSpelled } from '../notes.ts';
-  import { readingHint } from '../diagnose.ts';
+  import { readingHint, type Hint } from '../diagnose.ts';
   import { evaluateDynamics, keyFlats, measureAt, measureStarts, onsets, toEvents, type ChordEvent, type PieceNote } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
   import CountsToggle from './CountsToggle.svelte';
@@ -215,7 +215,7 @@
   let wrongKey: number | null = $state(null);
   /** La nota equivocada, en la partitura junto a la que tocaba (la de la mano más cercana a lo que sonó). */
   let ghost = $state<{ hand: number; index: number; key: string } | null>(null);
-  let distanceHint: string | null = $state(null);
+  let distanceHint: Hint | null = $state(null);
   /** Con metrónomo, al terminar: lo que se tocó mal (o de más), en rojo junto a la nota («mano:índice» → tecla). */
   let resultGhosts = $state(new Map<string, string>());
   /** Fallos seguidos en el momento de ahora: sin teclado, los nombres solo a partir del segundo. */
@@ -541,7 +541,7 @@
    * Tras un fallo, leer por distancias desde la nota anterior de esa mano (si es una sola nota) o desde una nota
    * guía. No al transportar (se lee una cosa y se toca otra), ni de memoria, ni por imitación, ni en el cifrado.
    */
-  function hintFor(hand: number, index: number, played: number): string | null {
+  function hintFor(hand: number, index: number, played: number): Hint | null {
     if (shift || memory || rote || (hand === 1 && chordPart)) return null;
     const n = hands[hand][index];
     // La nota del acorde más cercana a la tocada.
@@ -933,7 +933,7 @@
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
       {#if wrongKey !== null && (misses < 2 || !settings.revealAnswer)}
-        <strong>{distanceHint ?? 'Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.'}</strong>
+        {#if distanceHint}<strong class="hint-title">{distanceHint.title}</strong><span class="hint-detail">{distanceHint.detail}</span>{:else}<strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>{/if}
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {sing ? 'Aquí va:' : 'Aquí van'} {yours(events[ev]).map(refName).join(' y ')}.
