@@ -36,6 +36,7 @@ function beyer(n: number, hand: HandIx, repeat: number[], final: number, beats: 
     source: BEYER,
     hands: hand === 0 ? 'right' : 'left',
     stage: 1,
+    meter: beats,
     bpm: [60, 132],
     steps: [...repeat, ...repeat].map((pc) => step(pc, 1)).concat(step(final, beats)),
   };
@@ -63,6 +64,7 @@ function mirror(n: number, fingers: number[], final: number, beats: 3 | 4): Comb
     source: 'Beyer, Op. 101, ejercicios para las dos manos juntas (dominio público)',
     hands: 'both',
     stage: 1,
+    meter: beats,
     bpm: [60, 120],
     hint: 'Los mismos dedos a la vez en las dos manos: una sube y la otra baja.',
     steps: [...fingers, ...fingers].map((f) => step(f, 1)).concat(step(final, beats)),
@@ -77,7 +79,7 @@ function mirror(n: number, fingers: number[], final: number, beats: 3 | 4): Comb
 type Played = [midi: number, finger: number, beats: number];
 function line(id: string, title: string, source: string, hand: HandIx, notes: Played[], hint: string, repeat = false): Combo {
   const steps = notes.map(([midi, finger, beats]): ComboStep => ({ notes: [{ midi, finger, hand }], beats }));
-  return { id, title, source, hands: hand === 0 ? 'right' : 'left', stage: 2, bpm: [50, 120], hint, steps: repeat ? [...steps, ...steps] : steps };
+  return { id, title, source, hands: hand === 0 ? 'right' : 'left', stage: 2, meter: 4, bpm: [50, 120], hint, steps: repeat ? [...steps, ...steps] : steps };
 }
 const e8 = (midis: number[], fingers: number[]): Played[] => midis.map((m, i) => [m, fingers[i], 0.5]);
 const MERZ = 'Merz, Piano Method (1885), p. 87 (dominio público)';
@@ -143,6 +145,7 @@ function chordsOf(pieceId: string, title: string, bpm: [number, number]): Combo 
     source: `Los acordes de la izquierda de «${piece.title}», como en la pieza`,
     hands: 'left',
     stage: 1,
+    meter: piece.meter,
     bpm,
     hint: 'Los tres dedos caen a la vez, y al cambiar de acorde la mano se queda en su sitio: solo se mueven los dedos que cambian.',
     steps,
@@ -306,6 +309,7 @@ function schmitt1(): Combo {
     source: 'Schmitt, Op. 16, n.º 1 (dominio público)',
     hands: 'both',
     stage: 2,
+    meter: 4,
     bpm: [40, 96],
     hint: 'Las dos manos a la vez, a la octava: que suene una sola nota, no dos.',
     steps: [...bar, ...bar].map((pc) => both(pc, 0.25)).concat(both(C, 1)),
@@ -332,6 +336,7 @@ function schmittHeld(n: number, bar: number[], final: number): Combo {
     source: `Schmitt, Op. 16, n.º ${n} (dominio público)`,
     hands: 'both',
     stage: 1,
+    meter: 4,
     bpm: [40, 96],
     hint: 'Sostén el Do todo el compás (pulgar en la derecha, meñique en la izquierda) mientras los otros dedos tocan.',
     holds: [

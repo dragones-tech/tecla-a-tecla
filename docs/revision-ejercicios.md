@@ -355,7 +355,7 @@ Como los libros de técnica paralelos de los métodos (Faber *Technique & Artist
     - Fuente: edición de E. Heu, París, 1850 («École préliminaire de piano», en francés y español), BnF VM8 S-106 (Gallica bpt6k312805r), imágenes en Wikimedia Commons con {{PD-France}}, pp. 6–7.
     - El escaneo de Universal Edition tenía los acordes empastados; este se lee limpio. Revisé en el escaneo los compases 1 y 7.
     - **Variaciones 1–6** (la edición Heu trae 12). Cada una es su propio combo, con la parte del alumno (p. 7) y la del maestro (p. 6) leídas del escaneo; la Var. 3 va en 3/4. Revisé contra el escaneo los compases más difíciles: Var. 2 c. 7, Var. 3 c. 2 y Var. 4 c. 7. El único accidente es un La♭ del maestro en la Var. 6, c. 7.
-    - Los combos aceptan el compás explícito (`meter`), para el 3/4 con número par de compases.
+    - Cada combo lleva el compás de su fuente (`meter`, obligatorio): ya no se deduce de la duración total. Deducirlo ponía Schmitt n.º 1 en 3/4 (dos compases de 4/4 y una negra final suman 9 pulsos). Los 3/4 son Beyer 2, 3 y 7 de cada mano, en espejo 3 y 7, y la Var. 3 a tres manos; el resto, 4/4. Una prueba comprueba que ninguna nota cruce la barra.
 
 ### Pendiente
 - Técnica: ejercicio de acordes de una fuente de dominio público (Urbach), si aparece; las variaciones 7–12 a tres manos de Beyer (edición Heu, pp. 6–7) y, más adelante, los dúos de Diabelli Op. 149.

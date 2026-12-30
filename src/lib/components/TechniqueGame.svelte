@@ -76,7 +76,7 @@
   // svelte-ignore state_referenced_locally
   const total = comboBeats(combo);
   // svelte-ignore state_referenced_locally
-  const meter = combo.meter ?? (total % 3 === 0 && total % 4 !== 0 ? 3 : 4);
+  const meter = combo.meter;
   // La pregunta no cambia mientras existe el componente (se recrea con cada combo).
   // svelte-ignore state_referenced_locally
   const all = combo.steps.flatMap((s) => s.notes.map((n) => n.midi));

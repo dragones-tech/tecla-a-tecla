@@ -45,8 +45,11 @@ export interface Combo {
   teacher?: { beat: number; midis: number[]; beats: number }[];
   /** Qué vigilar (por ejemplo, qué nota se sostiene). */
   hint?: string;
-  /** Pulsos por compás, si no se deduce de la duración total (3/4 con un número de compases par). */
-  meter?: number;
+  /**
+   * Pulsos por compás, el de la fuente (4 en compasillo, 3 en 3/4). Obligatorio: deducirlo de la duración total falla
+   * cuando el último compás está incompleto (Schmitt n.º 1: dos compases de 4/4 y una negra, que no es 3/4).
+   */
+  meter: number;
   /** Etapa del curso en que los métodos lo introducen (para «Recomendado ahora»). */
   stage: number;
   /** Tempo de inicio y máximo (negra). */

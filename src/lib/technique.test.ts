@@ -9,6 +9,7 @@ const scale: Combo = {
   source: 't',
   hands: 'right',
   stage: 1,
+  meter: 4,
   bpm: [60, 120],
   steps: [60, 62, 64, 65, 67].map((midi, i) => ({ notes: [{ midi, finger: i + 1, hand: 0 }], beats: 1 })),
 };
@@ -147,4 +148,20 @@ test('Beyer a tres manos: en cada variación el maestro dura lo mismo que el alu
     assert.equal(end, comboBeats(c), c.id);
     assert.ok(c.teacher!.every((t) => t.midis.every((m) => m >= 21 && m <= 72)), c.id);
   }
+});
+
+test('cada combo tiene el compás de su fuente: ninguna nota cruza la barra', async () => {
+  const { COMBOS } = await import('./combos.ts');
+  const { stepStarts } = await import('./technique.ts');
+  for (const c of COMBOS) {
+    const starts = stepStarts(c);
+    c.steps.forEach((s, i) => {
+      const inBar = starts[i] % c.meter;
+      assert.ok(inBar + s.beats <= c.meter + 1e-9, `${c.id}: el paso ${i} cruza la barra`);
+    });
+  }
+  // Schmitt n.º 1 está en compasillo: dos compases de semicorcheas y la negra final (no es 3/4).
+  assert.equal(COMBOS.find((c) => c.id === 'schmitt-1')!.meter, 4);
+  for (const id of ['beyer-r2', 'beyer-r3', 'beyer-r7', 'beyer-l2', 'beyer-l3', 'beyer-l7', 'beyer-m3', 'beyer-m7', 'beyer-trio-1-v3'])
+    assert.equal(COMBOS.find((c) => c.id === id)!.meter, 3, id);
 });
