@@ -17,10 +17,12 @@
     onpiece: (ref: string) => void;
     /** Con mix: la mezcla de combos dominados (se encadenan al azar). */
     oncombo: (c: Combo, mix?: Combo[]) => void;
+    /** Tocar libre: lo que tocas se escribe en el pentagrama. */
+    onfree: () => void;
     onexit: () => void;
   }
 
-  let { progress, ondrill, onsong, onpiece, oncombo, onexit }: Props = $props();
+  let { progress, ondrill, onsong, onpiece, oncombo, onfree, onexit }: Props = $props();
 
   /**
    * Un combo «ya llegó» en el curso si está abierta alguna lección que lo usa de calentamiento (o, si ninguna lo usa,
@@ -60,6 +62,13 @@
     <h1>🏋 Gimnasio</h1>
     <p>Para practicar cuando quieras, sin presión: no cuenta para el curso (solo un poco de XP).</p>
   </header>
+
+  <div class="cards">
+    <button class="card" onclick={onfree}>
+      <strong>🎹 Tocar libre</strong>
+      <small>Lo que tocas se escribe en el pentagrama</small>
+    </button>
+  </div>
 
   <h2>🖐 Dedos</h2>
   <p class="why">Memoria muscular: aprende los «controles» (cada dedo de cada mano) hasta tocarlos sin mirar.</p>

@@ -335,6 +335,12 @@ Se entra con el botón «🏋 Gimnasio» del inicio. Es para practicar cuando qu
     - **Chopsticks**: primera sección, transcrita del impreso de 1877 en Wikimedia Commons.
   - Descartadas por falta de fuente verificable: Jingle Bells, Los pollitos dicen y Cumpleaños feliz (la partitura de Wikipedia tiene el compás mal sumado).
 - **Lo que ya sabes**: las piezas de lecciones superadas, a tu ritmo y sin contar.
+- **🎹 Tocar libre** (29/12/2026), arriba del todo en el Gimnasio: lo que tocas se escribe en el pentagrama doble, nota a nota y sin ritmo.
+  - Las notas que llegan casi a la vez (menos de 80 ms) forman un acorde.
+  - Del Do central hacia arriba, en clave de Sol; por debajo, en clave de Fa.
+  - Nombres debajo (se pueden ocultar), teclas negras con ♯ o ♭ a elegir, y «Borrar».
+  - Se ven dos líneas de 8 momentos, como una hoja que no se mueve al tocar.
+  - No evalúa nada: es para ver cómo se escribe lo que suena.
 
 ### 🖐 Dedos: técnica y «memoria muscular» (28/12/2026)
 

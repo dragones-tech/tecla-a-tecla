@@ -13,6 +13,7 @@
   import GymView from './lib/components/GymView.svelte';
   import SpeedGame from './lib/components/SpeedGame.svelte';
   import GymSong from './lib/components/GymSong.svelte';
+  import FreePlay from './lib/components/FreePlay.svelte';
   import GymShell from './lib/components/GymShell.svelte';
   import PiecePlayer from './lib/components/PiecePlayer.svelte';
   import { getPiece } from './lib/pieces.ts';
@@ -28,7 +29,8 @@
     | { name: 'gym-drill'; drill: ReadingDrill; recordId?: string; run: number }
     | { name: 'gym-song'; song: Song; run: number }
     | { name: 'gym-piece'; ref: string; run: number }
-    | { name: 'gym-combo'; combo: Combo; run: number; mix?: Combo[] };
+    | { name: 'gym-combo'; combo: Combo; run: number; mix?: Combo[] }
+    | { name: 'free-play' };
 
   // Quién practica. Se recuerda solo en esta pestaña: al abrir la app de nuevo se vuelve a elegir,
   // para que nadie sume su práctica al perfil de otro.
@@ -342,8 +344,11 @@
       onsong={(s) => (view = { name: 'gym-song', song: s, run: ++run })}
       onpiece={(ref) => (view = { name: 'gym-piece', ref, run: ++run })}
       oncombo={(c, mix) => (view = { name: 'gym-combo', combo: c, run: ++run, mix })}
+      onfree={() => (view = { name: 'free-play' })}
       onexit={() => (view = { name: 'home' })}
     />
+  {:else if view.name === 'free-play'}
+    <FreePlay onexit={() => (view = { name: 'gym' })} />
   {:else if view.name === 'gym-drill'}
     {#key view.run}
       <SpeedGame drill={view.drill} recordId={view.recordId} mastery={progress.mastery} onresult={gymResult} onexit={() => (view = { name: 'gym' })} />
