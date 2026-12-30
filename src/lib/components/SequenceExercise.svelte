@@ -46,6 +46,7 @@
   import { settings } from '../settings.svelte.ts';
   import { evaluateTiming, evenness, instantHit, timingTip, windows, type Played, type TimingResult } from '../rhythm.ts';
   import { type Clef, noteName, vexName, vexSpelled } from '../notes.ts';
+  import { readingHint, type Written } from '../diagnose.ts';
   import { evaluateDynamics, keyFlats, measureAt, onsets, type Dynamic } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
   import CountsToggle from './CountsToggle.svelte';
@@ -359,6 +360,21 @@
   });
 
   // --- A tu ritmo ---
+
+  /** La nota tal como está escrita (bajo 8va, una octava más abajo de lo que suena). */
+  const written = (i: number): Written => ({ midi: notes[i].ottava ? notes[i].midi! - 12 : notes[i].midi!, vex: notes[i].vex });
+  /**
+   * Tras un fallo, leer por distancias: desde la nota anterior (la que acabas de tocar bien) o desde una nota guía.
+   * De memoria no: ahí no se lee.
+   */
+  const distanceHint = $derived.by(() => {
+    if (wrongKey === null || memory || index >= notes.length || notes[index].midi === null) return null;
+    const clefNow = clefs?.[measureOf[index] ?? 0] ?? clef;
+    let prev = index - 1;
+    while (prev >= 0 && notes[prev].midi === null) prev--;
+    const samePlace = prev >= 0 && (clefs?.[measureOf[prev] ?? 0] ?? clef) === clefNow;
+    return readingHint(written(index), notes[index].ottava ? wrongKey - 12 : wrongKey, clefNow, samePlace && prev >= firstIndex ? written(prev) : null);
+  });
 
   /** Avanza hasta la siguiente nota que suena (los silencios se saltan en el modo libre). */
   function advance() {
@@ -724,7 +740,7 @@
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
       {#if wrongKey !== null && !showTarget && (misses < 2 || !settings.revealAnswer)}
-        <strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>
+        <strong>{distanceHint ?? 'Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.'}</strong>
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {slipHint ? slipHint(index) : `La nota resaltada es ${noteName(notes[index].midi!)}.`}

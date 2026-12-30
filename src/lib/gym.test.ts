@@ -60,3 +60,19 @@ test('calentar la lectura: las lecciones de leer notas y piezas tienen notas', (
 test('el gimnasio da poca XP fija', () => {
   assert.equal(xpFor({ lessonId: 'gym:note:treble', total: 30, firstTryCorrect: 30, answers: [] }), 3);
 });
+
+test('desde la nota guía: la guía más cercana (otra), a una 5.ª como mucho, en todo el rango de cada juego', async () => {
+  const { guideGroup, READING_DRILLS } = await import('./gym.ts');
+  const { GUIDES } = await import('./diagnose.ts');
+  const { diatonicIndex } = await import('./notes.ts');
+  assert.deepEqual(guideGroup(69, 'treble'), [67, 69]); // La4: desde Sol4
+  assert.deepEqual(guideGroup(67, 'treble'), [72, 67]); // Sol4 es guía: desde Do5 (otra guía)
+  for (const d of READING_DRILLS.filter((x) => x.mode === 'guide')) {
+    const clef = d.clef as 'treble' | 'bass';
+    for (const m of d.pool) {
+      const [g, t] = guideGroup(m, clef);
+      assert.ok(GUIDES[clef].includes(g) && g !== t && t === m);
+      assert.ok(Math.abs(diatonicIndex(g) - diatonicIndex(t)) <= 4, `${d.id}: ${m}`);
+    }
+  }
+});

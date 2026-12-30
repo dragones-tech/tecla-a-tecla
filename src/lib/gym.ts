@@ -3,18 +3,24 @@
 // - Lectura rápida (automatizar la lectura): como las tarjetas de notas de Faber y Alfred, o los entrenadores de
 //   lectura (Note Rush, musictheory.net). Primero exactitud, luego velocidad; sesiones cortas (60 s) y repetidas.
 //   «Paso o salto» lee por distancia (paso = 2.ª, salto = 3.ª), como enseñan Faber y Alfred.
+//   «Desde la nota guía» lee por distancia desde una nota guía con su nombre (landmark/guide notes: Music Tree de
+//   Frances Clark, Faber): así se encuentran las notas sin contar líneas desde abajo.
 // - Canciones por imitación (rote pieces, Piano Safari): se escucha una frase y se copia, guiado por el teclado.
 //   Para tocar algo que suena bien antes de poder leerlo; no sustituye a la lectura del curso.
 import type { Lesson } from './course.ts';
 import { getPiece } from './pieces.ts';
 import { type Clef, diatonicIndex, fromDiatonic, isBlack, whiteKeysBetween } from './notes.ts';
+import { GUIDES } from './diagnose.ts';
 
 export type Rng = () => number;
 
 export interface ReadingDrill {
   id: string;
-  /** finger: «controles», sale un dedo de una mano y se toca su tecla en la posición de Do. */
-  mode: 'note' | 'step' | 'finger';
+  /**
+   * finger: «controles», sale un dedo de una mano y se toca su tecla en la posición de Do.
+   * guide: una nota guía con su nombre y otra cerca (hasta una 5.ª): se toca la segunda.
+   */
+  mode: 'note' | 'step' | 'finger' | 'guide';
   title: string;
   detail: string;
   /** 'grand': cada nota en su clave (desde Do4, la de Sol). */
@@ -44,6 +50,8 @@ export const READING_DRILLS: ReadingDrill[] = [
   { id: 'note:treble', mode: 'note', title: 'Nota rápida · clave de Sol', detail: 'Do4 a Sol5', clef: 'treble', pool: whiteKeysBetween(60, 79) },
   { id: 'note:bass', mode: 'note', title: 'Nota rápida · clave de Fa', detail: 'Fa2 a Do4', clef: 'bass', pool: whiteKeysBetween(41, 60) },
   { id: 'note:grand', mode: 'note', title: 'Nota rápida · las dos claves', detail: 'Fa2 a Sol5', clef: 'grand', pool: whiteKeysBetween(41, 79) },
+  { id: 'guide:treble', mode: 'guide', title: 'Desde la nota guía · clave de Sol', detail: 'Lee la distancia desde una nota que ya conoces', clef: 'treble', pool: whiteKeysBetween(60, 79) },
+  { id: 'guide:bass', mode: 'guide', title: 'Desde la nota guía · clave de Fa', detail: 'Lee la distancia desde una nota que ya conoces', clef: 'bass', pool: whiteKeysBetween(41, 60) },
   { id: 'step:treble', mode: 'step', title: 'Paso o salto · clave de Sol', detail: 'Tres notas: lee la distancia', clef: 'treble', pool: whiteKeysBetween(60, 79) },
   { id: 'step:bass', mode: 'step', title: 'Paso o salto · clave de Fa', detail: 'Tres notas: lee la distancia', clef: 'bass', pool: whiteKeysBetween(41, 60) },
 ];
@@ -90,6 +98,15 @@ export function stepGroup(start: number, pool: number[], rng: Rng, size = 3): nu
     out.push(fromDiatonic(d));
   }
   return out;
+}
+
+/** «Desde la nota guía»: la nota guía más cercana a la buscada (otra, no ella misma) y la buscada. */
+export function guideGroup(target: number, clef: Clef): [number, number] {
+  const d = diatonicIndex(target);
+  const guide = GUIDES[clef]
+    .filter((g) => g !== target)
+    .reduce((a, b) => (Math.abs(diatonicIndex(b) - d) < Math.abs(diatonicIndex(a) - d) ? b : a));
+  return [guide, target];
 }
 
 /**

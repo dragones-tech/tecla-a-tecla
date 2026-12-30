@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Lectura rápida (gimnasio): aparece una nota (o tres, en «paso o salto») y se toca en el piano. 60 segundos.
+  // Lectura rápida (gimnasio): aparece una nota (o tres, en «paso o salto»; o una nota guía y otra, en «desde la
+  // nota guía») y se toca en el piano. 60 segundos.
   // Primero exactitud, luego velocidad: puntos = aciertos − fallos. Las notas falladas y las menos dominadas
   // vuelven más a menudo; cada respuesta actualiza el dominio de la nota, el mismo que usan las lecciones.
   import { onMount } from 'svelte';
@@ -8,7 +9,8 @@
   import { settings } from '../settings.svelte.ts';
   import { toHeader } from '../portal.ts';
   import { isBlack, noteName, vexKey, vexSpelled } from '../notes.ts';
-  import { C_POSITION, clefOf, fingerKeyOf, fingerOf, gymScore, masteryKeyOf, pickNote, stepGroup, type ReadingDrill } from '../gym.ts';
+  import { C_POSITION, clefOf, fingerKeyOf, fingerOf, guideGroup, gymScore, masteryKeyOf, pickNote, stepGroup, type ReadingDrill } from '../gym.ts';
+  import { readingHint } from '../diagnose.ts';
   import HandDiagram from './HandDiagram.svelte';
   import type { LessonResult } from '../progress.ts';
   import Staff from './Staff.svelte';
@@ -60,9 +62,10 @@
 
   function nextGroup() {
     const first = pickNote(drill.pool, drill.clef, mastery, boost, prev, Math.random, drill.mode === 'finger' ? fingerKeyOf : undefined);
-    group = drill.mode === 'step' ? stepGroup(first, drill.pool, Math.random) : [first];
+    group = drill.mode === 'step' ? stepGroup(first, drill.pool, Math.random) : drill.mode === 'guide' ? guideGroup(first, clefOf(drill.clef, first)) : [first];
     prev = first;
-    idx = 0;
+    // La nota guía ya está dada (con su nombre): se toca la segunda.
+    idx = drill.mode === 'guide' ? 1 : 0;
     misses = 0;
     wrongKey = null;
     shownAt = performance.now();
@@ -134,16 +137,24 @@
 
   const ghost = $derived(wrongKey !== null && target !== undefined && Math.abs(wrongKey - target) <= 14 ? vexSpelled(wrongKey) : undefined);
 
+  const given = (i: number) => drill.mode === 'guide' && i === 0;
   const measures = $derived.by((): ScoreNote[][] => [
     group.map((m, i) => ({
       keys: [vexKey(m)],
       duration: 'q',
-      color: i < idx || flashOk ? '#2e9e5b' : undefined,
+      color: given(i) ? '#6b7280' : i < idx || flashOk ? '#2e9e5b' : undefined,
       highlight: i === idx && !flashOk,
       ghost: i === idx ? ghost : undefined,
-      below: i === idx && revealed ? noteName(m) : undefined,
+      below: given(i) || (i === idx && revealed) ? noteName(m) : undefined,
     })),
   ]);
+  /** Tras un fallo, leer por distancias: desde la nota anterior (o la nota guía) o desde la guía más cercana. */
+  const hint = $derived.by(() => {
+    if (wrongKey === null || target === undefined || drill.mode === 'finger') return null;
+    const c = clefOf(drill.clef, target);
+    const from = idx > 0 && clefOf(drill.clef, group[idx - 1]) === c ? { midi: group[idx - 1] } : null;
+    return readingHint({ midi: target }, wrongKey, c, from);
+  });
 
   const marks = $derived.by((): Record<number, Mark> => {
     const m: Record<number, Mark> = {};
@@ -184,10 +195,12 @@
       {#if phase !== 'playing'}<button class="primary" onclick={start} title="También con cualquier tecla del piano">{phase === 'done' ? 'Otra vez' : 'Empezar'}</button>{/if}
     </div>
     {#if phase === 'ready'}
-      <h2 class="ex-title">{drill.mode === 'step' ? 'Paso o salto' : drill.mode === 'finger' ? 'Controles' : 'Nota rápida'}</h2>
+      <h2 class="ex-title">{drill.mode === 'step' ? 'Paso o salto' : drill.mode === 'finger' ? 'Controles' : drill.mode === 'guide' ? 'Desde la nota guía' : 'Nota rápida'}</h2>
       <p class="sub">
         {drill.mode === 'step'
           ? 'Aparecen tres notas: tócalas seguidas. Lee la distancia: paso (a la nota de al lado) o salto (deja una en medio).'
+          : drill.mode === 'guide'
+            ? 'Aparece una nota guía, en gris y con su nombre, y otra cerca. Toca la segunda: lee la distancia desde la guía (paso, salto, 4.ª, 5.ª) sin contar líneas desde abajo.'
           : drill.mode === 'finger'
             ? 'Pon las manos en la posición de Do (marcada en el teclado): un dedo en cada tecla. Sale un dedo: tócalo sin mirar las manos.'
             : 'Aparece una nota: tócala en el piano lo antes que puedas.'}
@@ -216,7 +229,7 @@
         {:else if wrongKey !== null && revealed && target !== undefined}
           <strong>Tocaste {noteName(wrongKey)}. Es {noteName(target)}.</strong>
         {:else if wrongKey !== null}
-          <strong>Esa no: la roja es la que tocaste. Vuelve a leer.</strong>
+          <strong>{hint ?? 'Esa no: la roja es la que tocaste. Vuelve a leer.'}</strong>
         {:else}
           <span class="points">{gymScore(correct, wrong)} puntos</span>
         {/if}

@@ -306,6 +306,12 @@ Páginas de muestra revisadas:
   - Al segundo fallo, su nombre aparece debajo («Re4 (D4)»), en lugar de marcarse solo en el teclado.
   - En los acordes, cada nota se pinta de verde en cuanto está pulsada.
   - Con metrónomo, en el resultado, cada nota equivocada lleva su nombre debajo, junto a la roja de lo que se tocó.
+- **Pista por distancias tras un fallo (29/12/2026)**: en melodías, primera vista, piezas (una y dos manos) y el Gimnasio, el primer fallo ya no dice solo «Esa no». Dice qué distancia tocaste y cuál está escrita, sin dar el nombre de la nota:
+  - Desde la nota anterior, si está a una 5.ª o menos: «Tocaste Sol4: subiste un salto (3.ª). Desde Mi4, la nota escrita sube un paso (2.ª), de la línea al espacio de al lado: la tecla blanca de al lado».
+  - Si no, desde la nota guía más cercana: «Busca la nota guía más cercana: Fa5, en la 5.ª línea. Desde ahí…».
+  - Casos aparte: la octava equivocada, la letra bien pero sin el ♯/♭ (de la armadura o escrito), y una tecla negra cuando la nota es blanca.
+  - La respuesta sigue llegando al segundo fallo. No hay pista de memoria, por imitación, al transportar ni en el cifrado. En las notas sueltas, el segundo paso («la estrategia») también lee la distancia desde la nota guía en vez de «línea, espacio, línea…».
+  - No se enseña a contar línea por línea desde abajo: los métodos lo desaconsejan porque se vuelve una muleta lenta.
 - **No se ponen nombres fijos en todas las notas**: el ojo leería la palabra y no el pentagrama. Se enseña con notas guía (Faber).
 - **Postura:** la posición de Do (Alfred, Faber) es la de partida. Hay que sentarse frente a Mi4–Fa4, con los codos por delante del cuerpo. El teclado en pantalla sigue abajo, como en un piano real.
 
@@ -316,6 +322,7 @@ Se entra con el botón «🏋 Gimnasio» del inicio. Es para practicar cuando qu
 - **Calentar la lectura** (60 s, con récord personal):
   - **Nota rápida**, en clave de Sol, en clave de Fa o en las dos. Es como las tarjetas de Faber y Alfred.
   - **Paso o salto**: tres notas a distancia de 2.ª o 3.ª, para leer por distancia.
+  - **Desde la nota guía** (29/12/2026), en clave de Sol y de Fa: una nota guía, en gris y con su nombre, y otra a una 5.ª como mucho. Se toca la segunda leyendo la distancia desde la guía. Es la lectura por intervalos desde notas guía (*landmark/guide notes*) de Music Tree (Frances Clark) y Faber. Se añadió porque encontrar las notas seguía costando y los ejercicios no bastaban.
   - Primero exactitud: puntos = aciertos − fallos.
   - Las notas falladas y las menos dominadas salen más, y cada respuesta actualiza el dominio de la nota, el mismo que usan las lecciones.
   - Al no superar una lección de leer notas, el resumen ofrece «🏋 Calentar la lectura» con sus notas.

@@ -12,6 +12,7 @@
   import { settings } from '../settings.svelte.ts';
   import { evaluateTiming, instantHit, timingTip, windows, type Played } from '../rhythm.ts';
   import { isBlack, noteName, vexName, vexSpelled } from '../notes.ts';
+  import { readingHint } from '../diagnose.ts';
   import { evaluateDynamics, keyFlats, measureAt, measureStarts, onsets, toEvents, type ChordEvent, type PieceNote } from '../score.ts';
   import KeyboardToggle from './KeyboardToggle.svelte';
   import CountsToggle from './CountsToggle.svelte';
@@ -214,6 +215,7 @@
   let wrongKey: number | null = $state(null);
   /** La nota equivocada, en la partitura junto a la que tocaba (la de la mano más cercana a lo que sonó). */
   let ghost = $state<{ hand: number; index: number; key: string } | null>(null);
+  let distanceHint: string | null = $state(null);
   /** Con metrónomo, al terminar: lo que se tocó mal (o de más), en rojo junto a la nota («mano:índice» → tecla). */
   let resultGhosts = $state(new Map<string, string>());
   /** Fallos seguidos en el momento de ahora: sin teclado, los nombres solo a partir del segundo. */
@@ -522,12 +524,36 @@
           if (!best || d < best.d) best = { hand: r.hand, index: r.index, d };
         }
       }
+      distanceHint = null;
       if (best) {
         const n = hands[best.hand][best.index];
         const written = n.ottava ? midi - 12 : midi;
         ghost = { hand: best.hand, index: best.index, key: vexSpelled(written, keyFlats(piece.key ?? "C")) };
+        distanceHint = hintFor(best.hand, best.index, midi);
       }
     }
+  }
+
+  /** Compás de cada nota de cada mano (para la clave, si cambia). */
+  // svelte-ignore state_referenced_locally
+  const measureOfNote = [piece.measures, piece.left ?? []].map((ms) => ms.flatMap((m, i) => m.map(() => i)));
+  /**
+   * Tras un fallo, leer por distancias desde la nota anterior de esa mano (si es una sola nota) o desde una nota
+   * guía. No al transportar (se lee una cosa y se toca otra), ni de memoria, ni por imitación, ni en el cifrado.
+   */
+  function hintFor(hand: number, index: number, played: number): string | null {
+    if (shift || memory || rote || (hand === 1 && chordPart)) return null;
+    const n = hands[hand][index];
+    // La nota del acorde más cercana a la tocada.
+    const k = n.midis.reduce((a, m, j) => (Math.abs(m - played) < Math.abs(n.midis[a] - played) ? j : a), 0);
+    const oct = (x: PieceNote) => (x.ottava ? 12 : 0);
+    const clefNow = (hand === 0 ? piece.rightClefs : piece.leftClefs)?.[measureOfNote[hand][index]] ?? (hand === 0 ? piece.clef : 'bass');
+    let p = index - 1;
+    while (p >= 0 && (hands[hand][p].midi === null || hands[hand][p].tied)) p--;
+    const prev = p >= 0 ? hands[hand][p] : null;
+    const prevClef = p >= 0 ? ((hand === 0 ? piece.rightClefs : piece.leftClefs)?.[measureOfNote[hand][p]] ?? (hand === 0 ? piece.clef : 'bass')) : null;
+    const from = prev && prev.midis.length === 1 && n.midis.length === 1 && prevClef === clefNow ? { midi: prev.midis[0] - oct(prev), vex: prev.vexes[0] } : null;
+    return readingHint({ midi: n.midis[k] - oct(n), vex: n.vexes[k] }, played - oct(n), clefNow, from);
   }
 
   function finishFree() {
@@ -907,7 +933,7 @@
       <span class="big">¡Ahora!</span>
     {:else if phase === 'playing'}
       {#if wrongKey !== null && (misses < 2 || !settings.revealAnswer)}
-        <strong>Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.</strong>
+        <strong>{distanceHint ?? 'Esa no: la roja es la que tocaste. Compárala con la nota resaltada y vuelve a leer.'}</strong>
       {:else if wrongKey !== null}
         <strong>
           Tocaste {noteName(wrongKey)}. {sing ? 'Aquí va:' : 'Aquí van'} {yours(events[ev]).map(refName).join(' y ')}.

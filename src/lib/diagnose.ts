@@ -14,6 +14,7 @@ import {
   staffWhere,
   staffPosition,
   friendlyName,
+  vexName,
 } from './notes.ts';
 
 export type ReadingError =
@@ -155,10 +156,96 @@ export function strategy(target: number, clef: Clef | null): { message: string; 
   const guide = nearestGuide(target, clef);
   if (guide === target)
     return { message: `Es una de las notas guía: mira la clave y en qué ${isLine(staffPosition(target, clef)) ? 'línea' : 'espacio'} está.`, guide };
+  const d = diatonicIndex(target) - diatonicIndex(guide);
   return {
-    message: `Cuenta desde la nota guía: ${noteName(guide)}, en ${staffWhere(guide, clef)}. Línea, espacio, línea…`,
+    message: `Lee desde la nota guía: ${noteName(guide)}, en ${staffWhere(guide, clef)}. Desde ahí, la nota ${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}, ${distanceHow(d, isLine(staffPosition(target, clef)))}.`,
     guide,
   };
+}
+
+// --- Leer por distancias (lectura por intervalos) ---
+//
+// Como enseñan Music Tree (Frances Clark) y Faber («guide notes», «step/skip»): no se cuenta línea por línea desde
+// abajo, se lee la distancia desde una nota que ya se conoce, la anterior o una nota guía. Paso = 2.ª (de línea al
+// espacio de al lado), salto = 3.ª (de línea a línea), y desde la 4.ª, el número.
+
+/** Una nota escrita: su tecla y, si se conoce, cómo está escrita ("f#/4"), que manda para leer la distancia. */
+export interface Written {
+  midi: number;
+  vex?: string;
+}
+
+/** Índice diatónico de la nota tal como está escrita (la letra, sin la alteración). */
+export function writtenIndex(w: Written): number {
+  const m = w.vex ? /^([a-g])(?:##|#|bb|b|n)?\/(-?\d+)$/i.exec(w.vex) : null;
+  if (m) return Number(m[2]) * 7 + 'cdefgab'.indexOf(m[1].toLowerCase());
+  return isBlack(w.midi) ? diatonicIndex(w.midi - 1) : diatonicIndex(w.midi);
+}
+
+/** Nombre de la distancia: «un paso (2.ª)», «un salto (3.ª)», «una 4.ª»… */
+export function distanceName(steps: number): string {
+  const n = Math.abs(steps);
+  if (n === 0) return 'la misma nota';
+  if (n === 1) return 'un paso (2.ª)';
+  if (n === 2) return 'un salto (3.ª)';
+  if (n === 7) return 'una octava';
+  if (n > 7) return 'más de una octava';
+  return `una ${n + 1}.ª`;
+}
+
+/** Cómo se ve y cómo se toca una distancia: «del espacio a la línea de al lado: la tecla blanca de al lado». */
+export function distanceHow(steps: number, targetOnLine: boolean): string {
+  const n = Math.abs(steps);
+  const to = targetOnLine ? 'línea' : 'espacio';
+  const fromPlace = (onLine: boolean) => (onLine ? 'la línea' : 'el espacio');
+  const de = (onLine: boolean) => (onLine ? 'de la línea' : 'del espacio');
+  if (n === 0) return `en ${fromPlace(targetOnLine)} de antes: la misma tecla`;
+  const staff =
+    n === 1
+      ? `${de(!targetOnLine)} ${targetOnLine ? 'a la línea' : 'al espacio'} de al lado`
+      : n % 2 === 0
+        ? `de ${to} a ${to}`
+        : `${de(!targetOnLine)} ${targetOnLine ? 'a una línea' : 'a un espacio'}`;
+  const keys = n === 1 ? 'la tecla blanca de al lado' : `deja ${n - 1} tecla${n > 2 ? 's' : ''} blanca${n > 2 ? 's' : ''} en medio`;
+  return `${staff}: ${keys}`;
+}
+
+const nameOf = (w: Written) => (w.vex ? vexName(w.vex) : noteName(w.midi));
+
+/**
+ * Pista tras un fallo leyendo en el pentagrama, sin dar la respuesta: qué distancia tocaste y cuál está escrita,
+ * desde la nota anterior (si está cerca, hasta una 5.ª) o desde la nota guía más cercana.
+ * `played` es la tecla tocada (en la octava escrita, si la nota va bajo 8va).
+ */
+export function readingHint(target: Written, played: number, clef: Clef | null, from?: Written | null): string {
+  const p = noteName(played);
+  const t = writtenIndex(target);
+  const natural = fromDiatonic(t);
+  const acc = target.midi - natural;
+
+  if (pitchClass(played) === pitchClass(target.midi) && played !== target.midi)
+    return `Tocaste ${p}: el nombre es correcto, pero la octava no. La nota está ${played < target.midi ? 'más arriba (a la derecha)' : 'más abajo (a la izquierda)'}.`;
+  if (!isBlack(played) && diatonicIndex(played) === t && acc !== 0) {
+    const written = !!target.vex && /^[a-g](#|b)/i.test(target.vex);
+    return `Tocaste ${p}: es esa nota, pero lleva ${acc > 0 ? 'sostenido' : 'bemol'}${written ? '' : ' (por la armadura)'}: la tecla negra de ${acc > 0 ? 'la derecha' : 'la izquierda'}.`;
+  }
+  if (!clef) return `Tocaste ${p}. ${landmark(pitchClass(natural))}`;
+
+  const onLine = isLine(staffPosition(natural, clef));
+  const black = isBlack(played) && acc === 0 ? ', una tecla negra (esta nota es blanca)' : '';
+  if (from && Math.abs(t - writtenIndex(from)) <= 4) {
+    const f = writtenIndex(from);
+    const d = t - f;
+    const dp = isBlack(played) ? null : diatonicIndex(played) - f;
+    const yours = dp === null || black ? black : dp === 0 ? ': repetiste la nota' : `: ${dp > 0 ? 'subiste' : 'bajaste'} ${distanceName(dp)}`;
+    const move = d === 0 ? 'se repite' : `${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}`;
+    return `Tocaste ${p}${yours}. Desde ${nameOf(from)}, la nota escrita ${move}, ${distanceHow(d, onLine)}.`;
+  }
+  const guide = nearestGuide(natural, clef);
+  if (guide === natural)
+    return `Tocaste ${p}${black}. Es una de tus notas guía: mira la clave y en qué ${onLine ? 'línea' : 'espacio'} está.`;
+  const d = t - diatonicIndex(guide);
+  return `Tocaste ${p}${black}. Busca la nota guía más cercana: ${noteName(guide)}, en ${staffWhere(guide, clef)}. Desde ahí, la nota ${d > 0 ? 'sube' : 'baja'} ${distanceName(d)}, ${distanceHow(d, onLine)}.`;
 }
 
 /** Tercer paso: la respuesta. */
